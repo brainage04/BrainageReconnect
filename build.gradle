@@ -1,0 +1,71 @@
+plugins {
+  id("java")
+  id("com.gradleup.shadow").version("9.4.0")
+}
+
+group = "io.github.brainage04"
+version = "1.0.0"
+
+tasks.withType(JavaCompile).configureEach {
+  options.encoding = "UTF-8"
+}
+
+java {
+  sourceCompatibility = JavaVersion.VERSION_25
+  targetCompatibility = JavaVersion.VERSION_25
+}
+
+repositories {
+  mavenCentral()
+
+  maven {
+    name = "elytrium-repo"
+    url = "https://maven.elytrium.net/repo/"
+  }
+  maven {
+    name = "papermc-repo"
+    url = "https://repo.papermc.io/repository/maven-public/"
+  }
+}
+
+dependencies {
+  compileOnly("net.elytrium.limboapi:api:$limboapiVersion")
+  compileOnly("com.velocitypowered:velocity-api:$velocityVersion")
+  annotationProcessor("com.velocitypowered:velocity-api:$velocityVersion")
+  // velocity-proxy is not published to a Maven repository for 4.2.0: compile against the exact proxy jar that runs live
+  // (-PvelocityJar=/path/to/velocity.jar, see README).
+  compileOnly(files(providers.gradleProperty("velocityJar").orElse("velocity.jar")))
+  compileOnly("io.netty:netty-handler:$nettyVersion")
+  implementation("net.elytrium:serializer:$serializerVersion")
+
+  testImplementation(platform("org.junit:junit-bom:5.11.4"))
+  testImplementation("org.junit.jupiter:junit-jupiter")
+  testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+  testImplementation("com.google.code.gson:gson:2.11.0")
+}
+
+tasks.test {
+  useJUnitPlatform()
+  testLogging {
+    events("passed", "failed", "skipped")
+    showStandardStreams = true
+  }
+}
+
+shadowJar {
+  archiveClassifier.set("")
+  archiveBaseName.set("BrainageReconnect")
+
+  relocate("net.elytrium.commons.velocity", "net.elytrium.limboapi.thirdparty.commons.velocity")
+  relocate("net.elytrium.commons.kyori", "net.elytrium.limboapi.thirdparty.commons.kyori")
+}
+
+sourceSets.main.java.srcDir(
+    tasks.register("generateTemplates", Copy) { task ->
+      task.inputs.property("version", project.version.toString())
+      task.from(file("src/main/templates")).into(layout.buildDirectory.dir("generated/sources/templates"))
+      task.expand("version": project.version.toString())
+    }.map { it.outputs }
+)
+
+assemble.dependsOn(shadowJar)

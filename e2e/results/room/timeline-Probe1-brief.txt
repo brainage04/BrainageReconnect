@@ -1,0 +1,196 @@
+    +0.0  run    restart 1: stop sent  
+    +0.5  Probe1 start_configuration   
+    +0.5  Probe1 configuration_finished
+    +0.5  Probe1 join_game             
+    +0.5  Probe1 respawn               
+    +0.5  Probe1 position               {"teleport": 44}
+    +0.6  Probe1 actionbar              '00:00 / ~01:00 │ about 01:00 left │ 0% ░░░░░░░░░░'
+    +0.6  Probe1 bossbar_add            'Server restarting: 00:00 / ~01:00 (0%)' {"bar": "ce472ea7", "progress": 0.0, "color": "blue", "overlay": "notched_20"}
+    +1.2  run    restart 1: game exited {"after": 1.2}
+    +1.6  Probe1 actionbar              '00:01 / ~01:00 │ about 00:59 left │ 1% ░░░░░░░░░░'
+    +2.6  Probe1 actionbar              '00:02 / ~01:00 │ about 00:58 left │ 3% ░░░░░░░░░░'
+    +3.6  Probe1 actionbar              '00:03 / ~01:00 │ about 00:57 left │ 5% ░░░░░░░░░░'
+    +4.6  Probe1 actionbar              '00:04 / ~01:00 │ about 00:56 left │ 6% ░░░░░░░░░░'
+    +5.6  Probe1 actionbar              '00:05 / ~01:00 │ about 00:55 left │ 8% ░░░░░░░░░░'
+    +6.6  Probe1 actionbar              '00:06 / ~01:00 │ about 00:54 left │ 10% █░░░░░░░░░'
+    +7.6  Probe1 actionbar              '00:07 / ~01:00 │ about 00:53 left │ 11% █░░░░░░░░░'
+    +8.6  Probe1 actionbar              '00:08 / ~01:00 │ about 00:52 left │ 13% █░░░░░░░░░'
+    +9.6  Probe1 actionbar              '00:09 / ~01:00 │ about 00:51 left │ 15% █░░░░░░░░░'
+   +10.6  Probe1 actionbar              '00:10 / ~01:00 │ about 00:50 left │ 16% █░░░░░░░░░'
+   +11.6  Probe1 actionbar              '00:11 / ~01:00 │ about 00:49 left │ 18% █░░░░░░░░░'
+   +12.6  Probe1 actionbar              '00:12 / ~01:00 │ about 00:48 left │ 20% ██░░░░░░░░'
+   +13.6  Probe1 actionbar              '00:13 / ~01:00 │ about 00:47 left │ 21% ██░░░░░░░░'
+   +14.6  Probe1 actionbar              '00:14 / ~01:00 │ about 00:46 left │ 23% ██░░░░░░░░'
+   +15.6  Probe1 actionbar              '00:15 / ~01:00 │ about 00:45 left │ 25% ██░░░░░░░░'
+   +16.6  Probe1 actionbar              '00:16 / ~01:00 │ about 00:44 left │ 26% ██░░░░░░░░'
+   +17.6  Probe1 actionbar              '00:17 / ~01:00 │ about 00:43 left │ 28% ██░░░░░░░░'
+   +18.6  Probe1 actionbar              '00:18 / ~01:00 │ about 00:42 left │ 30% ███░░░░░░░'
+   +19.6  Probe1 actionbar              '00:19 / ~01:00 │ about 00:41 left │ 31% ███░░░░░░░'
+   +20.6  Probe1 actionbar              '00:20 / ~01:00 │ about 00:40 left │ 33% ███░░░░░░░'
+   +21.2  run    restart 1: held the backend down on purpose {"seconds": 20}
+   +21.6  Probe1 actionbar              '00:21 / ~01:00 │ about 00:39 left │ 35% ███░░░░░░░'
+   +22.6  Probe1 actionbar              '00:22 / ~01:00 │ about 00:38 left │ 36% ███░░░░░░░'
+   +23.6  Probe1 actionbar              '00:23 / ~01:00 │ about 00:37 left │ 38% ███░░░░░░░'
+   +24.6  Probe1 actionbar              '00:24 / ~01:00 │ about 00:36 left │ 40% ████░░░░░░'
+   +25.6  Probe1 actionbar              '00:25 / ~01:00 │ about 00:35 left │ 41% ████░░░░░░'
+   +26.6  Probe1 actionbar              '00:26 / ~01:00 │ about 00:34 left │ 43% ████░░░░░░'
+   +27.6  Probe1 actionbar              '00:27 / ~01:00 │ about 00:33 left │ 45% ████░░░░░░'
+   +28.2  run    restart 1: game Done   {"startup": 7.0}
+   +28.6  Probe1 actionbar              'The server is back, connecting you now'
+   +28.6  Probe1 bossbar_style          {"bar": "ce472ea7", "color": "green"}
+   +30.6  Probe1 bossbar_remove         {"bar": "ce472ea7"}
+   +30.6  Probe1 actionbar              ''
+   +30.6  Probe1 start_configuration   
+   +30.9  Probe1 configuration_finished
+   +31.0  Probe1 join_game             
+   +31.0  Probe1 position               {"teleport": 1}
+   +31.2  run    restart 1: clients back in the game {"after_done": 3.0}
+    +0.0  run    restart 2: stop sent  
+    +0.1  Probe1 chat                   'multiplayer.player.left' {"overlay": false}
+    +0.8  Probe1 start_configuration   
+    +0.8  Probe1 configuration_finished
+    +0.8  Probe1 join_game             
+    +0.8  Probe1 respawn               
+    +0.8  Probe1 position               {"teleport": 44}
+    +0.8  Probe1 actionbar              '00:00 / ~00:28 │ about 00:28 left │ 2% ░░░░░░░░░░'
+    +0.8  Probe1 bossbar_add            'Server restarting: 00:00 / ~00:28 (2%)' {"bar": "17002c21", "progress": 0.023, "color": "blue", "overlay": "notched_20"}
+    +0.8  run    restart 2: game exited {"after": 0.8}
+    +1.8  Probe1 actionbar              '00:01 / ~00:28 │ about 00:27 left │ 5% ░░░░░░░░░░'
+    +2.8  Probe1 actionbar              '00:02 / ~00:28 │ about 00:26 left │ 9% ░░░░░░░░░░'
+    +3.8  Probe1 actionbar              '00:03 / ~00:28 │ about 00:25 left │ 13% █░░░░░░░░░'
+    +4.8  Probe1 actionbar              '00:04 / ~00:28 │ about 00:24 left │ 16% █░░░░░░░░░'
+    +5.8  Probe1 actionbar              '00:05 / ~00:28 │ about 00:23 left │ 20% ██░░░░░░░░'
+    +6.8  Probe1 actionbar              '00:06 / ~00:28 │ about 00:22 left │ 23% ██░░░░░░░░'
+    +7.8  Probe1 actionbar              '00:07 / ~00:28 │ about 00:21 left │ 27% ██░░░░░░░░'
+    +8.8  Probe1 actionbar              '00:08 / ~00:28 │ about 00:20 left │ 31% ███░░░░░░░'
+    +9.8  Probe1 actionbar              '00:09 / ~00:28 │ about 00:19 left │ 34% ███░░░░░░░'
+   +10.8  Probe1 actionbar              '00:10 / ~00:28 │ about 00:18 left │ 38% ███░░░░░░░'
+   +11.8  Probe1 actionbar              '00:11 / ~00:28 │ about 00:17 left │ 41% ████░░░░░░'
+   +12.8  Probe1 actionbar              '00:12 / ~00:28 │ about 00:16 left │ 45% ████░░░░░░'
+   +13.8  Probe1 actionbar              '00:13 / ~00:28 │ about 00:15 left │ 49% ████░░░░░░'
+   +14.8  Probe1 actionbar              '00:14 / ~00:28 │ about 00:14 left │ 52% █████░░░░░'
+   +15.8  Probe1 actionbar              '00:15 / ~00:28 │ about 00:13 left │ 56% █████░░░░░'
+   +16.8  Probe1 actionbar              '00:16 / ~00:28 │ about 00:12 left │ 60% ██████░░░░'
+   +17.8  Probe1 actionbar              '00:17 / ~00:28 │ about 00:11 left │ 63% ██████░░░░'
+   +18.8  Probe1 actionbar              '00:18 / ~00:28 │ about 00:10 left │ 67% ██████░░░░'
+   +19.8  Probe1 actionbar              '00:19 / ~00:28 │ about 00:09 left │ 70% ███████░░░'
+   +20.8  Probe1 actionbar              '00:20 / ~00:28 │ about 00:08 left │ 74% ███████░░░'
+   +20.8  run    restart 2: held the backend down on purpose {"seconds": 20}
+   +21.8  Probe1 actionbar              '00:21 / ~00:28 │ about 00:07 left │ 78% ███████░░░'
+   +22.8  Probe1 actionbar              '00:22 / ~00:28 │ about 00:06 left │ 81% ████████░░'
+   +23.8  Probe1 actionbar              '00:23 / ~00:28 │ about 00:05 left │ 85% ████████░░'
+   +24.8  Probe1 actionbar              '00:24 / ~00:28 │ about 00:04 left │ 88% ████████░░'
+   +25.8  Probe1 actionbar              '00:25 / ~00:28 │ about 00:03 left │ 92% █████████░'
+   +26.8  Probe1 actionbar              '00:26 / ~00:28 │ about 00:02 left │ 96% █████████░'
+   +27.8  Probe1 actionbar              '00:27 / ~00:28 │ about 00:01 left │ 99% █████████░'
+   +28.8  Probe1 actionbar              '00:28 elapsed │ taking longer than usual, you will be sent back automatically'
+   +28.8  Probe1 bossbar_style          {"bar": "17002c21", "color": "yellow"}
+   +29.3  run    restart 2: game Done   {"startup": 8.5}
+   +29.8  Probe1 actionbar              '00:29 elapsed │ taking longer than usual, you will be sent back automatically'
+   +29.8  Probe1 actionbar              'The server is back, connecting you now'
+   +29.8  Probe1 bossbar_style          {"bar": "17002c21", "color": "green"}
+   +31.8  Probe1 bossbar_remove         {"bar": "17002c21"}
+   +31.8  Probe1 actionbar              ''
+   +31.8  Probe1 start_configuration   
+   +32.2  Probe1 configuration_finished
+   +32.4  Probe1 join_game             
+   +32.4  Probe1 position               {"teleport": 1}
+   +32.5  Probe1 chat                   'multiplayer.player.joined' {"overlay": false}
+   +32.8  run    restart 2: clients back in the game {"after_done": 3.5}
+    +0.0  run    restart 3: stop sent  
+    +0.1  Probe1 start_configuration   
+    +0.1  Probe1 configuration_finished
+    +0.1  Probe1 join_game             
+    +0.1  Probe1 respawn               
+    +0.1  Probe1 position               {"teleport": 44}
+    +0.1  Probe1 actionbar              '00:00 / ~00:29 │ about 00:29 left │ 0% ░░░░░░░░░░'
+    +0.1  Probe1 bossbar_add            'Server restarting: 00:00 / ~00:29 (0%)' {"bar": "5da52fcd", "progress": 0.0, "color": "blue", "overlay": "notched_20"}
+    +0.7  run    restart 3: game exited {"after": 0.7}
+    +1.1  Probe1 actionbar              '00:01 / ~00:29 │ about 00:28 left │ 3% ░░░░░░░░░░'
+    +2.1  Probe1 actionbar              '00:02 / ~00:29 │ about 00:27 left │ 6% ░░░░░░░░░░'
+    +3.1  Probe1 actionbar              '00:03 / ~00:29 │ about 00:26 left │ 10% █░░░░░░░░░'
+    +4.1  Probe1 actionbar              '00:04 / ~00:29 │ about 00:25 left │ 13% █░░░░░░░░░'
+    +5.1  Probe1 actionbar              '00:05 / ~00:29 │ about 00:24 left │ 17% █░░░░░░░░░'
+    +6.1  Probe1 actionbar              '00:06 / ~00:29 │ about 00:23 left │ 20% ██░░░░░░░░'
+    +7.1  Probe1 actionbar              '00:07 / ~00:29 │ about 00:22 left │ 24% ██░░░░░░░░'
+    +8.1  Probe1 actionbar              '00:08 / ~00:29 │ about 00:21 left │ 27% ██░░░░░░░░'
+    +9.1  Probe1 actionbar              '00:09 / ~00:29 │ about 00:20 left │ 31% ███░░░░░░░'
+   +10.1  Probe1 actionbar              '00:10 / ~00:29 │ about 00:19 left │ 34% ███░░░░░░░'
+   +11.1  Probe1 actionbar              '00:11 / ~00:29 │ about 00:18 left │ 38% ███░░░░░░░'
+   +12.1  Probe1 actionbar              '00:12 / ~00:29 │ about 00:17 left │ 41% ████░░░░░░'
+   +13.1  Probe1 actionbar              '00:13 / ~00:29 │ about 00:16 left │ 45% ████░░░░░░'
+   +14.1  Probe1 actionbar              '00:14 / ~00:29 │ about 00:15 left │ 48% ████░░░░░░'
+   +15.1  Probe1 actionbar              '00:15 / ~00:29 │ about 00:14 left │ 52% █████░░░░░'
+   +16.1  Probe1 actionbar              '00:16 / ~00:29 │ about 00:13 left │ 55% █████░░░░░'
+   +17.1  Probe1 actionbar              '00:17 / ~00:29 │ about 00:12 left │ 59% █████░░░░░'
+   +18.1  Probe1 actionbar              '00:18 / ~00:29 │ about 00:11 left │ 62% ██████░░░░'
+   +19.1  Probe1 actionbar              '00:19 / ~00:29 │ about 00:10 left │ 66% ██████░░░░'
+   +20.1  Probe1 actionbar              '00:20 / ~00:29 │ about 00:09 left │ 69% ██████░░░░'
+   +21.1  Probe1 actionbar              '00:21 / ~00:29 │ about 00:08 left │ 73% ███████░░░'
+   +22.1  Probe1 actionbar              '00:22 / ~00:29 │ about 00:07 left │ 76% ███████░░░'
+   +23.1  Probe1 actionbar              '00:23 / ~00:29 │ about 00:06 left │ 80% ████████░░'
+   +24.1  Probe1 actionbar              '00:24 / ~00:29 │ about 00:05 left │ 83% ████████░░'
+   +25.1  Probe1 actionbar              '00:25 / ~00:29 │ about 00:04 left │ 87% ████████░░'
+   +26.1  Probe1 actionbar              '00:26 / ~00:29 │ about 00:03 left │ 90% █████████░'
+   +27.1  Probe1 actionbar              '00:27 / ~00:29 │ about 00:02 left │ 94% █████████░'
+   +28.1  Probe1 actionbar              '00:28 / ~00:29 │ about 00:01 left │ 97% █████████░'
+   +29.1  Probe1 actionbar              '00:29 elapsed │ taking longer than usual, you will be sent back automatically'
+   +29.1  Probe1 bossbar_style          {"bar": "5da52fcd", "color": "yellow"}
+   +30.1  Probe1 actionbar              '00:30 elapsed │ taking longer than usual, you will be sent back automatically'
+   +31.1  Probe1 actionbar              '00:31 elapsed │ taking longer than usual, you will be sent back automatically'
+   +32.1  Probe1 actionbar              '00:32 elapsed │ taking longer than usual, you will be sent back automatically'
+   +33.1  Probe1 actionbar              '00:33 elapsed │ taking longer than usual, you will be sent back automatically'
+   +34.1  Probe1 actionbar              '00:34 elapsed │ taking longer than usual, you will be sent back automatically'
+   +35.1  Probe1 actionbar              '00:35 elapsed │ taking longer than usual, you will be sent back automatically'
+   +36.1  Probe1 actionbar              '00:36 elapsed │ taking longer than usual, you will be sent back automatically'
+   +37.1  Probe1 actionbar              '00:37 elapsed │ taking longer than usual, you will be sent back automatically'
+   +38.1  Probe1 actionbar              '00:38 elapsed │ taking longer than usual, you will be sent back automatically'
+   +39.2  Probe1 actionbar              '00:39 elapsed │ taking longer than usual, you will be sent back automatically'
+   +40.2  Probe1 actionbar              '00:40 elapsed │ taking longer than usual, you will be sent back automatically'
+   +41.2  Probe1 actionbar              '00:41 elapsed │ taking longer than usual, you will be sent back automatically'
+   +42.2  Probe1 actionbar              '00:42 elapsed │ taking longer than usual, you will be sent back automatically'
+   +43.2  Probe1 actionbar              '00:43 elapsed │ taking longer than usual, you will be sent back automatically'
+   +44.2  Probe1 actionbar              '00:44 elapsed │ taking longer than usual, you will be sent back automatically'
+   +45.2  Probe1 actionbar              '00:45 elapsed │ taking longer than usual, you will be sent back automatically'
+   +45.7  run    restart 3: held the backend down on purpose {"seconds": 45}
+   +46.2  Probe1 actionbar              '00:46 elapsed │ taking longer than usual, you will be sent back automatically'
+   +47.2  Probe1 actionbar              '00:47 elapsed │ taking longer than usual, you will be sent back automatically'
+   +48.2  Probe1 actionbar              '00:48 elapsed │ taking longer than usual, you will be sent back automatically'
+   +49.2  Probe1 actionbar              '00:49 elapsed │ taking longer than usual, you will be sent back automatically'
+   +50.2  Probe1 actionbar              '00:50 elapsed │ taking longer than usual, you will be sent back automatically'
+   +51.2  Probe1 actionbar              '00:51 elapsed │ taking longer than usual, you will be sent back automatically'
+   +52.2  Probe1 actionbar              '00:52 elapsed │ taking longer than usual, you will be sent back automatically'
+   +53.2  Probe1 actionbar              '00:53 elapsed │ taking longer than usual, you will be sent back automatically'
+   +54.2  Probe1 actionbar              '00:54 elapsed │ taking longer than usual, you will be sent back automatically'
+   +54.2  Probe1 actionbar              'The server is back, connecting you now'
+   +54.2  Probe1 bossbar_style          {"bar": "5da52fcd", "color": "green"}
+   +54.2  run    restart 3: game Done   {"startup": 8.5}
+   +56.2  Probe1 bossbar_remove         {"bar": "5da52fcd"}
+   +56.2  Probe1 actionbar              ''
+   +56.2  Probe1 start_configuration   
+   +56.8  Probe1 configuration_finished
+   +56.9  Probe1 join_game             
+   +56.9  Probe1 position               {"teleport": 1}
+   +56.9  Probe1 chat                   'multiplayer.player.joined' {"overlay": false}
+   +57.2  run    restart 3: clients back in the game {"after_done": 3.0}
+   +62.2  run    abandon: stopping the game, then every client quits
+   +62.4  Probe1 start_configuration   
+   +62.4  Probe1 configuration_finished
+   +62.4  Probe1 join_game             
+   +62.4  Probe1 respawn               
+   +62.4  Probe1 position               {"teleport": 44}
+   +62.4  Probe1 actionbar              '00:00 / ~00:30 │ about 00:30 left │ 0% ░░░░░░░░░░'
+   +62.4  Probe1 bossbar_add            'Server restarting: 00:00 / ~00:30 (0%)' {"bar": "42064aaa", "progress": 0.0, "color": "blue", "overlay": "notched_20"}
+   +63.4  Probe1 actionbar              '00:01 / ~00:30 │ about 00:29 left │ 3% ░░░░░░░░░░'
+   +64.4  Probe1 actionbar              '00:02 / ~00:30 │ about 00:28 left │ 6% ░░░░░░░░░░'
+   +65.4  Probe1 actionbar              '00:03 / ~00:30 │ about 00:27 left │ 10% █░░░░░░░░░'
+   +66.4  Probe1 actionbar              '00:04 / ~00:30 │ about 00:26 left │ 13% █░░░░░░░░░'
+   +67.2  run    abandon: proxy reports the hold abandoned
+  +105.0  run    abandon: game is back with nobody held
+    +0.0  run    restart 4: stop sent  
+    +0.7  run    restart 4: game exited {"after": 0.7}
+   +10.7  run    restart 4: held the backend down on purpose {"seconds": 10}
+   +17.4  run    restart 4: game Done   {"startup": 6.8}
+   +20.9  run    restart 4: clients back in the game {"after_done": 3.5}
+   +20.9  run    abandon check          {"recorded_after_abandon": 0, "later_hold_seconds": 18.053, "ok": true}
+   +21.4  run    burst of 3 simultaneous logins {"all_joined": true, "joined": ["Burst1", "Burst2", "Burst3"]}

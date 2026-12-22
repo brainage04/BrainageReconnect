@@ -1,0 +1,99 @@
+# Available serializers:
+# LEGACY_AMPERSAND - "&c&lExample &c&9Text".
+# LEGACY_SECTION - "§c§lExample §c§9Text".
+# MINIMESSAGE - "<bold><red>Example</red> <blue>Text</blue></bold>". (https://webui.adventure.kyori.net/)
+# GSON - "[{"text":"Example","bold":true,"color":"red"},{"text":" ","bold":true},{"text":"Text","bold":true,"color":"blue"}]". (https://minecraft.tools/en/json_text.php/)
+# GSON_COLOR_DOWNSAMPLING - Same as GSON, but uses downsampling.
+serializer: MINIMESSAGE
+# Send player to the limbo, if disconnect reason contains this text (using regex)
+trigger-message: "(?i)^(server closed|server is restarting|multiplayer\\.disconnect\\.server_shutdown|velocity\\.error\\.internal-server-connection-error)$"
+# Server status check interval in milliseconds
+check-interval: 1000
+# Server status check timeout in milliseconds
+ping-timeout: 500
+# Reconnect delay after server startup
+join-delay: 2000
+# Send to limbo or use current server's world
+use-limbo: false
+# Require permission to reconnect (brainagereconnect.reconnect)
+require-permission: false
+eta:
+  # Estimate shown the first time, before any restart has been recorded
+  default-estimate-seconds: 60
+  # The estimate is the median of the last N recorded restart durations (hold start to backend reachable)
+  history-size: 7
+  # Durations shorter than this are not recorded (the backend never went away)
+  min-record-seconds: 5
+  # Durations longer than this are not recorded (a stuck server, not a restart)
+  max-record-seconds: 1800
+  # File with the recorded durations, relative to the plugin directory; the deploy script reads it
+  history-file: "restarts.json"
+world:
+  # Dimensions: OVERWORLD, NETHER, THE_END
+  dimension: "OVERWORLD"
+  # Load world from file
+  load-world: false
+  # Schematic file name
+  world-file-path: "world.schem"
+  world-file-type: WORLDEDIT_SCHEM
+  world-light-level: 15
+  gamemode: ADVENTURE
+  world-coords:
+    x: 0
+    y: 100
+    z: 0
+  player-coords:
+    x: 0
+    y: 100
+    z: 0
+    pitch: 0.0
+    yaw: 90.0
+messages:
+  reload: "<green>BrainageReconnect reloaded"
+  titles:
+    show-delay: 20 # time in ticks
+    # Placeholders in every title, subtitle, action bar and boss bar text below:
+    # {elapsed} time since the hold began (mm:ss), {estimate} estimated total (mm:ss), {left} estimated time left (mm:ss),
+    # {percent} percent of the estimate elapsed, {bar} a 10 cell progress bar ({bar_filled} and {bar_empty} are its two halves, to colour them)
+    titles:
+      - title: "<gold>Server is restarting."
+        subtitle: "<white>{elapsed} / ~{estimate} · about {left} left"
+      - title: "<gold>Server is restarting.."
+        subtitle: "<white>{elapsed} / ~{estimate} · about {left} left"
+      - title: "<gold>Server is restarting..."
+        subtitle: "<white>{elapsed} / ~{estimate} · about {left} left"
+    # Shown instead of the titles above once the estimate is exceeded
+    overdue-titles:
+      - title: "<gold>Server is restarting."
+        subtitle: "<yellow>{elapsed} · taking longer than usual"
+      - title: "<gold>Server is restarting.."
+        subtitle: "<yellow>{elapsed} · taking longer than usual"
+      - title: "<gold>Server is restarting..."
+        subtitle: "<yellow>{elapsed} · taking longer than usual"
+    connecting-titles:
+      - title: "<green>Connecting."
+        subtitle: "<white>The server is back"
+      - title: "<green>Connecting.."
+        subtitle: "<white>The server is back"
+      - title: "<green>Connecting..."
+        subtitle: "<white>The server is back"
+  bars:
+    # Action bar while waiting
+    action-bar: "<white>{elapsed} <gray>/ <white>~{estimate} <dark_gray>│ <green>about {left} left <dark_gray>│ <aqua>{percent}% <aqua>{bar_filled}<dark_gray>{bar_empty}"
+    # Action bar once the estimate is exceeded
+    action-bar-overdue: "<white>{elapsed} elapsed <dark_gray>│ <yellow>taking longer than usual<gray>, you will be sent back automatically"
+    action-bar-connecting: "<green>The server is back, connecting you now"
+    # Boss bar title while waiting; the bar fills with the percentage elapsed
+    boss-bar: "<white>Server restarting: {elapsed} / ~{estimate} ({percent}%)"
+    boss-bar-overdue: "<yellow>Server restarting: {elapsed}, taking longer than usual"
+    boss-bar-connecting: "<green>The server is back, connecting you"
+sounds:
+  waiting:
+    name: "entity.experience_orb.pickup"
+    volume: 1.0
+    pitch: 1.0
+  connecting:
+    name: "entity.player.levelup"
+    volume: 1.0
+    pitch: 1.0
+debug: false
