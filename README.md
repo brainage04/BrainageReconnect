@@ -10,8 +10,9 @@ RestartLounge is a server-side Velocity plugin for Minecraft 26.3 that keeps pla
 - **Estimate per server**: the median of that server's last 7 restarts, saved across proxy restarts
 - **Frozen view or waiting room**: players stay where they were, unable to move (the default), or wait in a room loaded from a schematic
 - **Shared lounge**: held players see each other in Tab and chat with each other, and in a waiting room they also see each other walk around (Minecraft 26.2 and 26.3 clients)
-- **Ready-made room**: a small floating platform, or use your own map
+- **Ready-made room**: a small floating platform with invisible walls so nobody walks off, or use your own map
 - **Sounds**: one when the wait starts and one when the server is back
+- **Ping chart**: the F3 ping chart keeps working while players wait
 - **Your own texts**: every title, bar and chat line, in MiniMessage
 
 ## Requirements
