@@ -1,0 +1,36 @@
+name: build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: gradle/actions/wrapper-validation@v5
+      - uses: actions/setup-java@v5
+        with:
+          java-version: 25
+          distribution: microsoft
+      - uses: gradle/actions/setup-gradle@v5
+      # Velocity's own classes are on no Maven repo, so the build takes them from the proxy JAR
+      - name: Download Velocity 4.2.0
+        run: |
+          curl -fsSLo velocity.jar https://fill-data.papermc.io/v1/objects/35a5596a5468a035d8a32c8de5ebb0dc6b8d8f0cc3ff5169d514aca762af8aa8/velocity-4.2.0-30.jar
+          echo "35a5596a5468a035d8a32c8de5ebb0dc6b8d8f0cc3ff5169d514aca762af8aa8  velocity.jar" | sha256sum -c
+      - run: ./gradlew --no-daemon build
+      - name: Test the end-to-end tools
+        run: python3 -m unittest e2e/test_probe_client.py e2e/test_ping_report.py
+        env:
+          PYTHONPATH: e2e
+      - uses: actions/upload-artifact@v7
+        with:
+          name: RestartLounge
+          path: build/libs/*.jar
