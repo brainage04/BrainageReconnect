@@ -45,6 +45,8 @@ For the ready-made room, copy [deploy/config.yml](deploy/config.yml) and [waitin
 
 ## Compatibility
 
+Tested with Velocity 4.2.0 and LimboAPI 1.2.0. LimboAPI 1.2.0 does not start on Velocity 4.4.1, which needs LimboAPI's [development build](https://github.com/Elytrium/LimboAPI/releases/tag/dev-build).
+
 Works with any server that already runs behind Velocity. To set one up, follow Velocity's guides for [player information forwarding](https://docs.papermc.io/velocity/player-information-forwarding) and [securing your servers](https://docs.papermc.io/velocity/security).
 
 Players are only held after a crash with `failover-on-unexpected-server-disconnect = true` in `velocity.toml`, which is the default.
