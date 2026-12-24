@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the BrainageReconnect waiting room: python3 waiting-room/build_waiting_room.py
+"""Builds the RestartLounge waiting room: python3 waiting-room/build_waiting_room.py
 
 A small floating deepslate lounge (deepslate floor, yellow/black
 hazard edge, waxed copper rails, soul lanterns). The player stands on the floor facing a low wall
@@ -230,8 +230,10 @@ def build():
         else:
             r.bars(x, STAND, z, [d for d, (dx, dz) in DIRECTIONS.items() if (x + dx, z + dz) in rail])
 
-    # Benches along both sides, facing the middle, a brick pedestal with a potted plant at each end.
-    for side, facing, back in ((5, "east", 4), (WIDTH - 6, "west", WIDTH - 5)):
+    # Benches along both sides, a brick pedestal with a potted plant at each end. A stair's FACING is the side its
+    # tall half is on (StairBlock.java:32-33, :92), so each row faces away from the room's middle: the tall half
+    # against the brick back, the low step where a player sits.
+    for side, facing, back in ((5, "west", 4), (WIDTH - 6, "east", WIDTH - 5)):
         for z in range(12, 18):
             r.stairs(side, STAND, z, "deepslate_tile_stairs", facing)
             r.block(back, STAND, z, "deepslate_bricks")
@@ -361,7 +363,7 @@ def write_schem(path, structure, size):
     root = {
         "Version": Int(2),
         "DataVersion": Int(DATA_VERSION),
-        "Metadata": {"Name": "BrainageReconnect waiting room", "Author": "brainage04", "WorldEditVersion": "generated"},
+        "Metadata": {"Name": "RestartLounge waiting room", "Author": "brainage04", "WorldEditVersion": "generated"},
         "Width": Short(width),
         "Height": Short(height),
         "Length": Short(length),

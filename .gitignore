@@ -122,3 +122,8 @@ e2e/work/
 !/waiting-room/out/
 waiting-room/out/*.nbt
 __pycache__/
+network/
+lounge/
+.classpath
+.project
+.settings/

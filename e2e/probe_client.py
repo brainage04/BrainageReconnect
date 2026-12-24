@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Headless Minecraft 26.2 (protocol 776) client for the BrainageReconnect end-to-end test.
+"""Headless Minecraft 26.3 (protocol 777) client for the RestartLounge end-to-end test.
 
 Logs in to a proxy in offline mode, follows configuration/play (including the proxy moving it between servers with a new
 configuration phase), answers keep-alives, and writes every title, subtitle, action bar, boss bar, chat line, disconnect and
 state change it receives as one JSON line (with seconds since start). Standard library only. Packet ids come from
-protocol-776.json (a packet table for protocol 776).
+protocol-777.json (a packet table for protocol 777).
 
     probe_client.py --host 127.0.0.1 --port 25577 --name Probe --log probe.jsonl [--seconds 300]
 """
@@ -19,7 +19,7 @@ import uuid
 import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PROTOCOL = 776
+PROTOCOL = 777
 BOSS_COLORS = ["pink", "blue", "red", "green", "yellow", "purple", "white"]
 BOSS_DIVISIONS = ["none", "notched_6", "notched_10", "notched_12", "notched_20"]
 
@@ -134,8 +134,9 @@ def read_component(buf, i):
 
 
 class Probe:
-    def __init__(self, host, port, name, log_path, table, ping_interval=0):
+    def __init__(self, host, port, name, log_path, table, ping_interval=0, address=None):
         self.host, self.port, self.name = host, port, name
+        self.address = address or host
         self.t0 = time.monotonic()
         self.log_file = open(log_path, "a", buffering=1, encoding="utf-8")
         self.table = table
@@ -145,6 +146,7 @@ class Probe:
         self.buf = b""
         self.last = {}
         self.chunks = 0
+        self.pose = [0.0, 0.0, 0.0, 0.0, 0.0]  # x, y, z, yaw, pitch after the last teleport
         self.uuid = uuid.uuid3(uuid.NAMESPACE_OID, "OfflinePlayer:" + name)
         self.ping_interval = ping_interval
         self.next_ping = time.monotonic()
@@ -206,7 +208,7 @@ class Probe:
     def connect(self):
         self.sock = socket.create_connection((self.host, self.port), timeout=60)
         self.sock.settimeout(min(.1, self.ping_interval) if self.ping_interval else 120)
-        self.send(0x00, varint(PROTOCOL) + mc_string(self.host) + struct.pack(">H", self.port) + varint(2))
+        self.send(0x00, varint(PROTOCOL) + mc_string(self.address) + struct.pack(">H", self.port) + varint(2))
         self.send(0x00, mc_string(self.name) + self.uuid.bytes)
         self.log("connect", host=self.host, port=self.port, name=self.name)
 
@@ -279,9 +281,15 @@ class Probe:
         elif name == "respawn":
             self.log("respawn")
         elif name == "player_position":
-            teleport, _ = read_varint(body, 0)
-            self.send(sb["accept_teleportation"], varint(teleport))
-            self.log("position", teleport=teleport)
+            teleport, i = read_varint(body, 0)
+            values = struct.unpack_from(">ddd", body, i)
+            rotation = struct.unpack_from(">ff", body, i + 48)  # after the position and the delta
+            relatives = struct.unpack_from(">i", body, i + 56)[0]
+            # Relative bits X, Y, Z, Y_ROT, X_ROT (0 to 4) add to the current pose, as the real client does.
+            self.pose = [(self.pose[k] if relatives >> k & 1 else 0.0) + v for k, v in enumerate(values + rotation)]
+            # 26.3 echoes the resulting position and rotation with the teleport id.
+            self.send(sb["accept_teleportation"], varint(teleport) + struct.pack(">dddff", *self.pose))
+            self.log("position", teleport=teleport, relatives=relatives)
         elif name == "chunk_batch_finished":
             self.send(sb["chunk_batch_received"], struct.pack(">f", 25.0))
             self.send(sb["player_loaded"])
@@ -351,10 +359,11 @@ def main():
     parser.add_argument("--log", default="probe.jsonl")
     parser.add_argument("--seconds", type=float, default=300)
     parser.add_argument("--ping-interval", type=float, default=0, help="seconds between normal client-initiated debug-chart ping requests (0 disables)")
+    parser.add_argument("--address", help="host name to send in the handshake, for Velocity's forced hosts (default: --host)")
     args = parser.parse_args()
-    with open(os.path.join(HERE, "protocol-776.json"), encoding="utf-8") as handle:
+    with open(os.path.join(HERE, "protocol-777.json"), encoding="utf-8") as handle:
         table = json.load(handle)
-    probe = Probe(args.host, args.port, args.name, args.log, table, args.ping_interval)
+    probe = Probe(args.host, args.port, args.name, args.log, table, args.ping_interval, args.address)
     probe.connect()
     try:
         probe.run(args.seconds)
