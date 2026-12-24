@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "io.github.brainage04"
-version = "1.0.0"
+version = mod_version
 
 tasks.withType(JavaCompile).configureEach {
   options.encoding = "UTF-8"
@@ -28,12 +28,17 @@ repositories {
   }
 }
 
+configurations {
+  // Tests drive the plugin against fakes of the proxy and LimboAPI interfaces, so they need the classes main compiles against.
+  testImplementation.extendsFrom(compileOnly)
+}
+
 dependencies {
   compileOnly("net.elytrium.limboapi:api:$limboapiVersion")
   compileOnly("com.velocitypowered:velocity-api:$velocityVersion")
   annotationProcessor("com.velocitypowered:velocity-api:$velocityVersion")
-  // velocity-proxy is not published to a Maven repository for 4.2.0: compile against the exact proxy jar that runs live
-  // (-PvelocityJar=/path/to/velocity.jar, see README).
+  // velocity-proxy is not published to a Maven repository for 4.2.0: compile against the proxy jar
+  // (-PvelocityJar=/path/to/velocity.jar, see docs/DEVELOPMENT.md).
   compileOnly(files(providers.gradleProperty("velocityJar").orElse("velocity.jar")))
   compileOnly("io.netty:netty-handler:$nettyVersion")
   implementation("net.elytrium:serializer:$serializerVersion")
@@ -54,7 +59,7 @@ tasks.test {
 
 shadowJar {
   archiveClassifier.set("")
-  archiveBaseName.set("BrainageReconnect")
+  archiveBaseName.set("RestartLounge")
 
   relocate("net.elytrium.commons.velocity", "net.elytrium.limboapi.thirdparty.commons.velocity")
   relocate("net.elytrium.commons.kyori", "net.elytrium.limboapi.thirdparty.commons.kyori")
@@ -63,8 +68,9 @@ shadowJar {
 sourceSets.main.java.srcDir(
     tasks.register("generateTemplates", Copy) { task ->
       task.inputs.property("version", project.version.toString())
+      task.inputs.property("description", mod_description)
       task.from(file("src/main/templates")).into(layout.buildDirectory.dir("generated/sources/templates"))
-      task.expand("version": project.version.toString())
+      task.expand("version": project.version.toString(), "description": mod_description)
     }.map { it.outputs }
 )
 

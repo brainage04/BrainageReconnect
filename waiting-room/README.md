@@ -1,11 +1,10 @@
 # Waiting room
 
-The map BrainageReconnect holds players in while the game server restarts: a small floating deepslate lounge (deepslate tiles, a yellow/black hazard edge, waxed copper rails, soul lanterns). The player stands on the floor facing a low wall with four waxed signs and a static "progress track" inlaid in the floor in front of it. The wall is low, so the sky above it stays clear for the boss bar, the title and the action bar the plugin draws. There is no door, portal or opening: the platform is fenced all round and floats in the sky.
+The map RestartLounge holds players in while the game server restarts: a small floating deepslate lounge (deepslate tiles, a yellow/black hazard edge, waxed copper rails, soul lanterns). The player stands on the floor facing a low wall with four waxed signs and a static "progress track" inlaid in the floor in front of it. The wall is low, so the sky above it stays clear for the boss bar, the title and the action bar the plugin draws. There is no door, portal or opening: the platform is fenced all round and floats in the sky.
 
-The r37 map adds invisible barrier blocks above the entire copper-rail contour (including the notched corners), from
-world y 112 through 117, preserving the existing posts and lanterns. The visible rails/solid posts close the lower
-part of the wall. This stops walking and jumping off even when approaching a corner. The plugin also rescues a player
-who falls below world y 108 by returning them to their assigned lounge spawn. Room movement is now enabled.
+Invisible barrier blocks stand above the entire copper-rail contour (including the notched corners), from
+world y 112 through 117, except where posts and lanterns stand. The visible rails/solid posts close the lower
+part of the wall. This stops walking and jumping off even when approaching a corner.
 
 Signs, left to right (every line is 15 characters or fewer and 90 font pixels or fewer, the width the client cuts off at):
 
@@ -32,7 +31,7 @@ Signs 2 and 3 touch and read as one board. Lines 1 and 4 of each sign are empty 
 | `check_schem.py` | re-reads the `.schem` the way LimboAPI does and checks it against LimboAPI's mapping |
 | `render_previews.sh` | draws the previews |
 
-Size 32 x 21 x 22 blocks (4 chunks), 26 palette entries, 4 block entities (the signs). Map bounds and spawn are unchanged.
+Size 32 x 21 x 22 blocks (4 chunks), 26 palette entries, 4 block entities (the signs).
 
 ## Regenerate
 
@@ -42,11 +41,11 @@ waiting-room/render_previews.sh                 # writes out/preview-*.png
 python3 waiting-room/check_schem.py             # the check alone, strict (needs the LimboAPI jar)
 ```
 
-The generator imports `structure.py`, a separate NBT structure writer that is not in this repo, from the folder in `BRAINAGE_MAPS_TOOLS`. The check reads LimboAPI's mapping from the `limboapi-1.1.27-SNAPSHOT.jar` (`LIMBOAPI_JAR` or `--jar`). Without it the generator still writes the files and says the mapping check was skipped. `MCMETA_BLOCKS` can point at the mcmeta project's `blocks.json` to check block states too. `render_previews.sh` needs `RENDER`, the path of a script that draws an `.nbt` structure with deepslate in headless Chrome.
+The generator imports `structure.py`, a separate NBT structure writer that is not in this repo, from the folder in `BRAINAGE_MAPS_TOOLS`. The check reads LimboAPI's mapping from the LimboAPI jar (`LIMBOAPI_JAR` or `--jar`). Without it the generator still writes the files and says the mapping check was skipped. `MCMETA_BLOCKS` can point at the mcmeta project's `blocks.json` to check block states too. `render_previews.sh` needs `RENDER`, the path of a script that draws an `.nbt` structure with deepslate in headless Chrome.
 
 ## Plugin config
 
-Put the file at `plugins/brainagereconnect/waiting_room.schem` on the proxy (the plugin's data directory) and set, in `config.yml`:
+Put the file at `plugins/restartlounge/waiting_room.schem` on the proxy (the plugin's data directory) and set, in `config.yml`:
 
 ```yaml
 use-limbo: true
@@ -57,6 +56,7 @@ world:
   world-file-type: WORLDEDIT_SCHEM
   world-light-level: 15
   gamemode: ADVENTURE
+  spread-players: true
   world-coords:
     x: 0
     y: 100
@@ -88,4 +88,5 @@ Drawn by `render_previews.sh` from `out/waiting_room.nbt` with `render_cli.mjs` 
 
 - Palette keys are complete block-state strings (every property), e.g. `minecraft:pale_oak_wall_sign[facing=south,waterlogged=false]`, because LimboAPI's `createSimpleBlock(String)` replaces anything it cannot match with air. No leaves, water, fire, redstone or scaffolding; rail bars carry their connection properties explicitly.
 - The signs are `pale_oak_wall_sign` with a `minecraft:sign` block entity: `front_text` (`messages` as four `{text, color}` compounds, `color: black`, `has_glowing_text: 0b`), an empty `back_text`, `is_waxed: 1b`. Text components as compounds work on 1.21.5+ clients (26.x included).
-- LimboAPI creates every palette block, air included, as a solid non-air block, so its heightmap is full height. I expect the client not to need heightmaps for anything visible here (not tested without a client).
+- The two bench rows are `deepslate_tile_stairs` with their tall half against the brick back and their low step open to the room, so a player sits facing the middle. A stair's `facing` is the side its tall half is on (`StairBlock.java:32-33`, `:92`), so the west row is `facing=west` and the east row `facing=east`. `check_schem.py` fails a schematic where any stair's tall half points at the room's middle.
+- LimboAPI creates every palette block, air included, as a solid non-air block, so its heightmap is full height.

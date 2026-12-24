@@ -12,9 +12,10 @@ What it reproduces (LimboAPI WorldEditSchemFile, SimpleBlock.fromModernID, Simpl
     properties are merged over defaultblockproperties.json, and the resulting set must be a key of blockstates.json,
     otherwise LimboAPI replaces the block with air; the state id is then followed through blockstates_mapping.json to
     the protocol versions 26.2 and 26.3 the way SimpleBlock.init carries ids forward;
-  * every BlockEntities Id must exist in blockentities_mapping.json for 26.2 and 26.3, sit on a sign block, and
-    every sign block must have an entry;
-  * sign text: four lines, each cut to MAX_LINE_PX font pixels by the client.
+  * every BlockEntities Id must exist in blockentities_mapping.json for 26.2 and 26.3 and sit on a sign block;
+  * every sign block has a waxed block entity of four lines, each cut to MAX_LINE_PX font pixels by the client;
+  * every stair is a bench whose tall half is against the back wall and whose low step is open to the room
+    (check_bench_stairs).
 With --mcmeta-blocks (misode/mcmeta 26.2 blocks.json, as downloaded by the map render tool) every palette key is also
 checked against the vanilla 26.2 block and property lists.
 
@@ -160,25 +161,23 @@ def find(candidates, what):
             return c
     return None
 
+# The block one step in each horizontal direction. This script has no Java API to call, so the four vectors are
+# copied from Direction.java:35-38 (NORTH (0, 0, -1), SOUTH (0, 0, 1), WEST (-1, 0, 0), EAST (1, 0, 0)).
+FACING_STEP = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}
 
-def check(path, strict=True, jar=None, mcmeta=None):
-    """Raises AssertionError on the first problem; returns a list of lines describing what was verified."""
-    root = read_gzip_nbt(path)
-    report = []
+
+def read_blocks(root):
+    """(width, height, length, key_at) of a parsed Sponge v2 schematic root, key_at(x, y, z) giving the block state."""
     width = need(root, "Width", 2, "root")
     height = need(root, "Height", 2, "root")
     length = need(root, "Length", 2, "root")
     palette = need(root, "Palette", 10, "root")
-    data = need(root, "BlockData", 7, "root")
-    entities = need(root, "BlockEntities", 9, "root")
-    assert need(root, "Version", 3, "root") == 2 and "Schematic" not in root
-    assert need(root, "PaletteMax", 3, "root") == len(palette)
     values = {}
     for key, (tid, value) in palette.items():
         assert tid == 3, f"palette value of {key} is not an int"
         values[value] = key
     assert sorted(values) == list(range(len(palette))), "palette indices are not contiguous from 0"
-    blocks, buf = [], io.BytesIO(data)
+    blocks, buf = [], io.BytesIO(need(root, "BlockData", 7, "root"))
     for _ in range(width * height * length):
         shift = result = 0
         while True:
@@ -190,10 +189,65 @@ def check(path, strict=True, jar=None, mcmeta=None):
         assert result < len(palette), f"block index {result} outside the palette"
         blocks.append(result)
     assert buf.read(1) == b"", "BlockData has trailing bytes"
-    report.append(f"{width}x{height}x{length}, {len(blocks)} blocks decoded exactly, {len(palette)} palette entries contiguous 0..{len(palette) - 1}")
-
     def key_at(x, y, z):
+        assert 0 <= x < width and 0 <= y < height and 0 <= z < length, f"{(x, y, z)} is outside the schematic"
         return values[blocks[(y * length + z) * width + x]]
+    return width, height, length, key_at
+
+
+def check_bench_stairs(key_at, width, height, length):
+    """Every stair in this map is a bench with its tall half against the brick back and its low step open to the room.
+
+    A stair's FACING is the side its tall half is on: SHAPE_OUTER's top box sits at the north for the unrotated,
+    north-facing shape (StairBlock.java:32-33), and placement sets FACING to the player's look direction
+    (StairBlock.java:92), so a player walking up a stair has the tall half away from them. A bench therefore faces
+    away from the room's middle: the tall half is against the brick back and the low step is where a player sits.
+
+    The rule is for this map's two rows along x, one either side of the room's middle at x = width // 2. A stair
+    facing north or south is not a bench and fails here, so a decorative stair added later needs its own rule.
+    """
+    middle = width // 2
+    stairs = [(x, y, z) for y in range(height) for z in range(length) for x in range(width)
+              if key_at(x, y, z).split("[")[0].endswith("_stairs")]
+    assert stairs, "the schematic has no stairs"
+    for x, y, z in stairs:
+        key = key_at(x, y, z)
+        assert "[" in key, f"stair at {(x, y, z)} has no properties: {key}"
+        props = dict(item.split("=") for item in key.partition("[")[2][:-1].split(","))
+        facing = props["facing"]
+        assert facing in ("west", "east"), (
+            f"stair at {(x, y, z)} faces {facing}: this map's stairs are the two bench rows along x, so a stair "
+            f"facing north or south needs its own rule")
+        dx, dz = FACING_STEP[facing]
+        try:
+            back = key_at(x + dx, y, z + dz).split("[")[0]
+            front = key_at(x - dx, y, z - dz).split("[")[0]
+        except AssertionError as e:
+            raise AssertionError(f"stair at {(x, y, z)} facing {facing} reads outside the schematic: {e}") from None
+        assert (x < middle) == (facing == "west"), (
+            f"stair at {(x, y, z)} faces {facing}: its tall half is toward the room's middle (x = {middle}), "
+            f"so the low step is against the back wall")
+        assert back == "minecraft:deepslate_bricks", (
+            f"stair at {(x, y, z)} facing {facing} has {back} behind its tall half, not the brick back")
+        assert front == "minecraft:air", f"stair at {(x, y, z)} facing {facing} has {front} in front of its low step"
+    return stairs
+
+
+def check(path, strict=True, jar=None, mcmeta=None):
+    """Raises AssertionError on the first problem; returns a list of lines describing what was verified."""
+    root = read_gzip_nbt(path)
+    report = []
+    width = need(root, "Width", 2, "root")
+    height = need(root, "Height", 2, "root")
+    length = need(root, "Length", 2, "root")
+    palette = need(root, "Palette", 10, "root")
+    entities = need(root, "BlockEntities", 9, "root")
+    assert need(root, "Version", 3, "root") == 2 and "Schematic" not in root
+    assert need(root, "PaletteMax", 3, "root") == len(palette)
+    width, height, length, key_at = read_blocks(root)
+    report.append(f"{width}x{height}x{length}, {width * height * length} blocks decoded exactly, {len(palette)} palette entries contiguous 0..{len(palette) - 1}")
+    stairs = check_bench_stairs(key_at, width, height, length)
+    report.append(f"{len(stairs)} bench stairs, each with its tall half against the back wall and its low step open to the room")
 
     jar = jar or find(JAR_CANDIDATES, "LimboAPI jar")
     if jar is None:

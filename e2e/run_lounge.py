@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Two real Minecraft 26.2 clients under private Xvfb displays.
+"""Two real Minecraft 26.3 clients under private Xvfb displays.
 
 Uses run_e2e.py's local-only stack and a supplied, working vanilla Fabric client JVM argfile.
 The test-only mixins observe decoded client state and issue real client chat/keyboard input.
@@ -53,8 +53,8 @@ def main():
     ap.add_argument("--work", required=True)
     ap.add_argument("--renders", required=True)
     ap.add_argument("--client-args", required=True)
-    ap.add_argument("--minecraft-jar", default=str(Path.home() / ".gradle/caches/fabric-loom/26.2/minecraft-merged.jar"),
-                    help="clean vanilla merged 26.2 jar, not a mod workspace's interface-injected jar")
+    ap.add_argument("--minecraft-jar", default=str(Path.home() / ".gradle/caches/fabric-loom/26.3/minecraft-merged.jar"),
+                    help="clean vanilla merged 26.3 jar, not a mod workspace's interface-injected jar")
     ap.add_argument("--native-libraries", required=True)
     ap.add_argument("--dri-path", required=True)
     for key in ("velocity-jar", "limboapi-jar", "plugin-jar", "fabric-runtime", "fabric-api-jar", "fabric-proxy-jar"):
@@ -88,7 +88,7 @@ def main():
         for path in classes.rglob("*.class"):
             jar.write(path, path.relative_to(classes))
         jar.writestr("fabric.mod.json", json.dumps({"schemaVersion": 1, "id": "lounge_e2e", "version": "1.0.0",
-            "environment": "client", "mixins": ["lounge-e2e.mixins.json"], "depends": {"minecraft": "26.2"}}))
+            "environment": "client", "mixins": ["lounge-e2e.mixins.json"], "depends": {"minecraft": "26.3"}}))
         jar.writestr("lounge-e2e.mixins.json", json.dumps({"required": True, "package": "lounge.e2e.mixin", "compatibilityLevel": "JAVA_25",
             "client": ["LoungeClient", "LoungePackets", "NetworkPing"], "injectors": {"defaultRequire": 1}}))
     proxy_classes = work / "proxy-classes"
@@ -176,7 +176,7 @@ def main():
             evidence = game_dir / "evidence.jsonl"
             evidence.unlink(missing_ok=True)
             (game_dir / "options.txt").write_text("\n".join([
-                "version:4903", "guiScale:3", "maxFps:20", "renderDistance:4", "simulationDistance:5", "fov:0.0",
+                "version:5023", "guiScale:3", "maxFps:20", "renderDistance:4", "simulationDistance:5", "fov:0.0",
                 "enableVsync:false", "pauseOnLostFocus:false", "cloudStatus:0", "soundCategory_master:0.0",
                 "onboardAccessibility:false", "skipMultiplayerWarning:true", "tutorialStep:none", "modelPart_hat:true", ""]))
             display = ":" + str(args.display + index)
@@ -247,7 +247,7 @@ def main():
         (a["control"] / "jump").unlink(missing_ok=True)
         report["walking_and_jumping_contained"] = edge_results
         t = time.time()
-        command(a, "pose", "16 105 10 180 10")
+        command(a, "pose", "-5 105 10 180 10")
         rescue = wait_for(lambda: next((r for r in snapshots(a["evidence"], t + 0.25)
             if all(abs(r["value"]["self"][axis] - assigned_spawn[axis]) < 0.1 for axis in ("x", "y", "z"))),
             None), "fallen player returned to their assigned lounge spawn", 10)

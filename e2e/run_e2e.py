@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""End-to-end run of BrainageReconnect on one machine: a local Velocity (the jar of the proxy to test) + LimboAPI + the
-plugin, a local Fabric 26.2 server with FabricProxy-Lite behind it, and headless probe clients (probe_client.py) that stay
+"""End-to-end run of RestartLounge on one machine: a local Velocity (the jar of the proxy to test) + LimboAPI + the
+plugin, a local Fabric 26.3 server with FabricProxy-Lite behind it, and headless probe clients (probe_client.py) that stay
 connected while the backend is stopped and started again. Writes the proxy and game logs, one JSON line log per client, a
 merged timeline and a verdict. It starts three JVMs (about 3 GiB):
 
     python3 e2e/run_e2e.py --work WORKDIR \
-        --velocity-jar velocity.jar --limboapi-jar limboapi-1.1.27-SNAPSHOT.jar --plugin-jar build/libs/BrainageReconnect-1.0.0.jar \
+        --velocity-jar velocity.jar --limboapi-jar limboapi-1.2.0.jar --plugin-jar build/libs/RestartLounge-1.0.0.jar \
         --fabric-runtime DIR --fabric-api-jar fabric-api.jar --fabric-proxy-jar FabricProxy-Lite-2.12.0.jar \
         [--waiting-room waiting-room/out] [--restarts 3] [--clients 2] [--extra-down 20] [--long-last 25] [--burst 3]
         [--control DIR --clients 0]    stack mode for an outside client, see the restart() driver below
 
---fabric-runtime holds fabric-server-launch.jar, libraries/ and versions/ of a Fabric 26.2 server (nothing else is copied).
+--fabric-runtime holds fabric-server-launch.jar, libraries/ and versions/ of a Fabric 26.3 server (nothing else is copied).
 Nothing here touches a live server: every port is on 127.0.0.1.
 """
 import argparse
@@ -30,7 +30,7 @@ HERE = Path(__file__).resolve().parent
 
 VELOCITY_TOML = """config-version = "2.7"
 bind = "127.0.0.1:{port}"
-motd = "BrainageReconnect e2e"
+motd = "RestartLounge e2e"
 show-max-players = 10
 online-mode = false
 force-key-authentication = false
@@ -66,9 +66,10 @@ max-tick-time=-1
 difficulty=peaceful
 spawn-monsters=false
 spawn-animals=false
-motd=BrainageReconnect e2e game server
+motd=RestartLounge e2e game server
 enforce-secure-profile=false
 sync-chunk-writes=false
+white-list=false
 """
 
 
@@ -187,13 +188,13 @@ def main():
     for d in (proxy_dir, game_dir, out):
         d.mkdir(parents=True, exist_ok=True)
     plugins = proxy_dir / "plugins"
-    data = plugins / "brainagereconnect"
+    data = plugins / "restartlounge"
     (plugins).mkdir(exist_ok=True)
     shutil.copy(args.velocity_jar, proxy_dir / "velocity.jar")
     shutil.copy(args.limboapi_jar, plugins / Path(args.limboapi_jar).name)
-    for old in plugins.glob("BrainageReconnect*.jar"):
+    for old in plugins.glob("RestartLounge*.jar"):
         old.unlink()
-    shutil.copy(args.plugin_jar, plugins / "BrainageReconnect.jar")
+    shutil.copy(args.plugin_jar, plugins / "RestartLounge.jar")
     secret = secrets.token_hex(12)
     (proxy_dir / "forwarding.secret").write_text(secret)
     (proxy_dir / "velocity.toml").write_text(VELOCITY_TOML.format(port=PROXY_PORT, game=GAME_PORT))
@@ -253,7 +254,7 @@ def main():
             shutil.copy(wr / "waiting_room.schem", data / "waiting_room.schem")
             pc, wc = info["playerCoords"], info["worldCoords"]
             overrides.update({
-                "use-limbo": "true", "world.load-world": "true", "world.world-file-path": '"waiting_room.schem"',
+                "use-limbo": "true", "world.load-world": "true", "world.spread-players": "true", "world.world-file-path": '"waiting_room.schem"',
                 "world.world-coords.x": wc["x"], "world.world-coords.y": wc["y"], "world.world-coords.z": wc["z"],
                 "world.player-coords.x": pc["x"], "world.player-coords.y": pc["y"], "world.player-coords.z": pc["z"],
                 "world.player-coords.pitch": pc.get("pitch", 0.0), "world.player-coords.yaw": pc.get("yaw", 0.0)})
@@ -384,7 +385,7 @@ def main():
             # everyone quits during an outage nobody watches end: the outage must be abandoned (not recorded, clock dropped),
             # and a later restart must be measured from ITS OWN hold start, not from the abandoned one
             def hold_samples():
-                return len(re.findall(r"reachable after", Path(proxy.log_path).read_text(errors="replace")))
+                return len(re.findall(r"reachable after [\d.]+ s of hold", Path(proxy.log_path).read_text(errors="replace")))
             recorded_before = hold_samples()
             log_before = proxy.size()
             game_size = game.size()
@@ -409,7 +410,7 @@ def main():
                 raise SystemExit("Late1 did not join after the abandoned outage")
             time.sleep(3)
             rounds.append(restart(len(rounds) + 1, 10))
-            recorded = [float(x) for x in re.findall(r"reachable after ([\d.]+) s", Path(proxy.log_path).read_text(errors="replace"))]
+            recorded = [float(x) for x in re.findall(r"reachable after ([\d.]+) s of hold", Path(proxy.log_path).read_text(errors="replace"))]
             verdict["abandon"]["later_hold_seconds"] = recorded[-1]
             verdict["abandon"]["ok"] = (verdict["abandon"]["recorded_after_abandon"] == 0 and 5 < recorded[-1] < args.abandon_idle)
             mark("abandon check", **verdict["abandon"])
@@ -446,7 +447,7 @@ def main():
     if history.exists():
         shutil.copy(history, out / "restarts.json")
     proxy_log = (out / "proxy.log").read_text(errors="replace")
-    verdict["recorded"] = re.findall(r"reachable after ([\d.]+) s of hold \(estimate was ([\d.]+) s\)", proxy_log)
+    verdict["recorded"] = re.findall(r"reachable after ([\d.]+) s of hold \(estimate was ([\d.]+) s, cause \S+\)", proxy_log)
     (out / "verdict.json").write_text(json.dumps(verdict, indent=1))
     print(json.dumps(verdict, indent=1))
     return 0
