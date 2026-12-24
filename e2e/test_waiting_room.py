@@ -1,13 +1,17 @@
 import importlib.util
+import os
 from pathlib import Path
 import sys
 import unittest
 
 ROOM = Path(__file__).resolve().parents[1] / "waiting-room"
 sys.path.insert(0, str(ROOM))
-spec = importlib.util.spec_from_file_location("waiting_room_builder", ROOM / "build_waiting_room.py")
-builder = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(builder)
+HAS_GENERATOR = "BRAINAGE_MAPS_TOOLS" in os.environ
+if HAS_GENERATOR:
+    spec = importlib.util.spec_from_file_location("waiting_room_builder", ROOM / "build_waiting_room.py")
+    builder = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(builder)
+needs_generator = unittest.skipUnless(HAS_GENERATOR, "the generator needs BRAINAGE_MAPS_TOOLS, see waiting-room/README.md")
 
 import check_schem
 
@@ -15,6 +19,7 @@ SCHEM = ROOM / "out" / "waiting_room.schem"
 
 
 class WaitingRoomTest(unittest.TestCase):
+    @needs_generator
     def test_every_notched_rail_cell_is_contained_above_jump_reach(self):
         room = builder.build().s.blocks
         barrier_count = 0
@@ -37,6 +42,7 @@ class WaitingRoomTest(unittest.TestCase):
         stairs = check_schem.check_bench_stairs(key_at, width, height, length)
         self.assertEqual(len(stairs), 12)
 
+    @needs_generator
     def test_committed_schematic_is_what_the_generator_builds(self):
         root = check_schem.read_gzip_nbt(SCHEM)
         width, height, length, key_at = check_schem.read_blocks(root)

@@ -30,6 +30,8 @@ RestartLounge is a server-side Velocity plugin for Minecraft 26.3 that keeps pla
 
 ## Config
 
+Put the RestartLounge and LimboAPI JARs in the proxy's `plugins/` folder and restart the proxy.
+
 `plugins/restartlounge/config.yml` is created on the first start, with a comment on each setting. The ones you are most likely to change:
 
 - **trigger-message**: which disconnect reasons count as a restart. If you changed your server's shutdown message, add it here

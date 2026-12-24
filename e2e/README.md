@@ -24,7 +24,7 @@ e2e/run_all.sh WORKDIR velocity.jar limboapi.jar FABRIC_RUNTIME fabric-api.jar F
 python3 e2e/report.py WORKDIR/room/out --brief   # a readable timeline per client
 ```
 
-`FABRIC_RUNTIME` is a folder with `fabric-server-launch.jar`, `libraries/` and `versions/` of a Fabric 26.3 server. The unit tests include the waiting room's generator, which needs `BRAINAGE_MAPS_TOOLS` (see [its README](../waiting-room/README.md#regenerate)).
+`FABRIC_RUNTIME` is a folder with `fabric-server-launch.jar`, `libraries/` and `versions/` of a Fabric 26.3 server. The two tests that compare the waiting room with its generator are skipped without the NBT writer that the generator needs (see [its README](../waiting-room/README.md#regenerate)).
 
 ## Two real clients in the waiting room
 

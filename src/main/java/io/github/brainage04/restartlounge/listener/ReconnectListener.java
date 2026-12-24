@@ -20,6 +20,7 @@ package io.github.brainage04.restartlounge.listener;
 import static io.github.brainage04.restartlounge.RestartLounge.CONFIG;
 
 import com.velocitypowered.api.event.Subscribe;
+import com.velocitypowered.api.event.player.KickedFromServerEvent;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
 import net.elytrium.limboapi.api.event.LoginLimboRegisterEvent;
@@ -43,38 +44,34 @@ public class ReconnectListener {
   @Subscribe
   public void onLoginLimboRegister(LoginLimboRegisterEvent event) {
     event.setOnKickCallback(kickEvent -> {
-      if (kickEvent.kickedDuringServerConnect()) {
+      if (!this.shouldHold(kickEvent)) {
         return false;
       }
-
-      Component kickReason = kickEvent.getServerKickReason().orElse(Component.empty());
-      if (kickEvent.getServerKickReason().isEmpty() && isPlayingOn(kickEvent.getPlayer(), kickEvent.getServer())) {
-        // Velocity gives no reason when the connection to the server breaks, as in a crash: it only builds this message for
-        // the player (ConnectedPlayer.handleConnectionException(RegisteredServer, Throwable, boolean) in Velocity 4.2.0).
-        kickReason = Component.translatable("velocity.error.connected-server-error");
-      }
-      String kickMessage = SERIALIZER.serialize(kickReason);
-      boolean match = this.plugin.triggerMessage.matcher(kickMessage).matches();
-      if (CONFIG.debug) {
-        RestartLounge.getLogger().info("Component: {}", kickReason);
-        RestartLounge.getLogger().info("Kick message: {}", kickMessage);
-        RestartLounge.getLogger().info("Config: {}", CONFIG.triggerMessage);
-        RestartLounge.getLogger().info("Match: {}", match);
-      }
-
-      if (match) {
-        if (CONFIG.requirePermission && !kickEvent.getPlayer().hasPermission("restartlounge.reconnect")) {
-          return false;
-        }
-        this.plugin.addPlayer(kickEvent.getPlayer(), kickEvent.getServer());
-        return true;
-      } else {
-        return false;
-      }
+      this.plugin.addPlayer(kickEvent.getPlayer(), kickEvent.getServer());
+      return true;
     });
   }
 
-  /** False for a player whose first server cannot be reached, which kickedDuringServerConnect does not report. */
+  boolean shouldHold(KickedFromServerEvent event) {
+    if (!isPlayingOn(event.getPlayer(), event.getServer())) {
+      return false;
+    }
+
+    // Velocity gives no reason when the connection to the server breaks, as in a crash: it only builds this message for
+    // the player (ConnectedPlayer.handleConnectionException(RegisteredServer, Throwable, boolean) in Velocity 4.2.0).
+    Component kickReason = event.getServerKickReason().orElse(Component.translatable("velocity.error.connected-server-error"));
+    String kickMessage = SERIALIZER.serialize(kickReason);
+    boolean match = this.plugin.triggerMessage.matcher(kickMessage).matches();
+    if (CONFIG.debug) {
+      RestartLounge.getLogger().info("Component: {}", kickReason);
+      RestartLounge.getLogger().info("Kick message: {}", kickMessage);
+      RestartLounge.getLogger().info("Config: {}", CONFIG.triggerMessage);
+      RestartLounge.getLogger().info("Match: {}", match);
+    }
+    return match && (!CONFIG.requirePermission || event.getPlayer().hasPermission("restartlounge.reconnect"));
+  }
+
+  /** kickedDuringServerConnect() is also false for a player who has no server yet (ConnectedPlayer.handleConnectionException). */
   private static boolean isPlayingOn(Player player, RegisteredServer server) {
     return player.getCurrentServer().filter(connection -> connection.getServer().equals(server)).isPresent();
   }

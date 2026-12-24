@@ -16,7 +16,6 @@ import net.kyori.adventure.text.TextReplacementConfig;
 
 /** Limbo shares map chunks, but has no entity tracker or player chat. Own only the held sessions here. */
 public final class Lounge {
-  /** The flat ground that the comment on world.spread-players asks for. Once it is full, players share its cells. */
   private static final int SPREAD_WIDTH = 19;
   private static final int SPREAD_ROWS = 5;
   private final Map<LimboPlayer, Member> members = new HashMap<>();
