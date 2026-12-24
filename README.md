@@ -51,6 +51,6 @@ A fork of [LimboReconnect](https://github.com/Elytrium/LimboReconnect) 1.1.7 by 
 
 ## Documentation
 
-- [Reconnecting](docs/RECONNECTING.md) - when players are held, the estimate, restart hints and the lounge
+- [Reconnecting](docs/RECONNECTING.md) - when players are held, the estimate, optional hints from a restart script and the lounge
 - [Development](docs/DEVELOPMENT.md) - building and testing
 - [Waiting room](waiting-room/README.md) - the ready-made room and its generator

@@ -37,7 +37,7 @@ dependencies {
   compileOnly("net.elytrium.limboapi:api:$limboapiVersion")
   compileOnly("com.velocitypowered:velocity-api:$velocityVersion")
   annotationProcessor("com.velocitypowered:velocity-api:$velocityVersion")
-  // velocity-proxy is not published to a Maven repository for 4.2.0: compile against the proxy jar
+  // velocity-proxy is not published to a Maven repo for 4.2.0: compile against the proxy jar
   // (-PvelocityJar=/path/to/velocity.jar, see docs/DEVELOPMENT.md).
   compileOnly(files(providers.gradleProperty("velocityJar").orElse("velocity.jar")))
   compileOnly("io.netty:netty-handler:$nettyVersion")

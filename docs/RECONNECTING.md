@@ -25,7 +25,7 @@ Waits shorter than 5 seconds or longer than 30 minutes are not recorded, and nei
 
 ## Restart hints
 
-A restart script can tell the plugin why it stops a server, so that a slow update and a quick restart get separate estimates. Just before the stop, write `plugins/restartlounge/next-restart.<server>.json`, with the server's name from `velocity.toml`:
+This is optional. A restart script can tell the plugin why it stops a server, so that a slow update and a quick restart get separate estimates. Just before the stop, write `plugins/restartlounge/next-restart.<server>.json`, with the server's name from `velocity.toml`:
 
 ```json
 {"cause": "update", "floorMs": 200000, "at": "2026-11-20T13:44:00Z"}

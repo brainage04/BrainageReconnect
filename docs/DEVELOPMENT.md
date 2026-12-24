@@ -4,7 +4,7 @@ This page covers only what differs from [Building and GameTests](https://github.
 
 ## Build
 
-Velocity's own classes are not on a Maven repository, so the build needs the proxy jar (4.2.0):
+Velocity's own classes are not on a Maven repo, so the build needs the proxy jar (4.2.0):
 
 ```bash
 ./gradlew --no-daemon -PvelocityJar=/path/to/velocity.jar build
