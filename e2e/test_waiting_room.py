@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import os
 from pathlib import Path
 import sys
@@ -19,23 +20,30 @@ SCHEM = ROOM / "out" / "waiting_room.schem"
 
 
 class WaitingRoomTest(unittest.TestCase):
-    @needs_generator
     def test_every_notched_rail_cell_is_contained_above_jump_reach(self):
-        room = builder.build().s.blocks
+        width, height, length, key_at = check_schem.read_blocks(check_schem.read_gzip_nbt(SCHEM))
+        spawn = json.loads((ROOM / "out" / "waiting_room.json").read_text())["spawn"]
+        stand = spawn["y"]
+
+        def name(x, y, z):
+            return key_at(x, y, z).partition("[")[0]
+
+        def floor(x, z):
+            return 0 <= x < width and 0 <= z < length and name(x, stand - 1, z) != "minecraft:air"
+
+        self.assertTrue(floor(spawn["x"], spawn["z"]))
         barrier_count = 0
-        for x in range(builder.WIDTH):
-            for z in range(builder.LENGTH):
-                if not builder.rail_cell(x, z):
+        for x in range(width):
+            for z in range(length):
+                if not floor(x, z) or all(floor(x + dx, z + dz) for dx in (-1, 0, 1) for dz in (-1, 0, 1)):
                     continue
-                self.assertNotEqual(room[(x, builder.STAND, z)][0], "minecraft:air")
-                for y in range(builder.STAND + 1, builder.STAND + 7):
-                    block = room[(x, y, z)][0]
-                    self.assertIn(block, ("minecraft:barrier", "minecraft:soul_lantern"))
-                    barrier_count += block == "minecraft:barrier"
-                self.assertEqual(room[(x, builder.STAND + 6, z)][0], "minecraft:barrier")
+                self.assertNotEqual(name(x, stand, z), "minecraft:air")
+                for y in range(stand + 1, stand + 7):
+                    self.assertIn(name(x, y, z), ("minecraft:barrier", "minecraft:soul_lantern"))
+                    barrier_count += name(x, y, z) == "minecraft:barrier"
+                self.assertEqual(name(x, stand + 6, z), "minecraft:barrier")
         self.assertGreater(barrier_count, 500)
-        self.assertFalse(any(room.get((x, builder.STAND + 3, z), ("minecraft:air",))[0] == "minecraft:barrier"
-                             for x in range(7, 25) for z in range(7, 19)))
+        self.assertFalse(any(name(x, stand + 3, z) == "minecraft:barrier" for x in range(7, 25) for z in range(7, 19)))
 
     def test_every_bench_stair_faces_away_from_the_room(self):
         width, height, length, key_at = check_schem.read_blocks(check_schem.read_gzip_nbt(SCHEM))
