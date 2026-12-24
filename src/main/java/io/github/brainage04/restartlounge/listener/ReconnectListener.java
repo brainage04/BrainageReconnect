@@ -20,6 +20,8 @@ package io.github.brainage04.restartlounge.listener;
 import static io.github.brainage04.restartlounge.RestartLounge.CONFIG;
 
 import com.velocitypowered.api.event.Subscribe;
+import com.velocitypowered.api.proxy.Player;
+import com.velocitypowered.api.proxy.server.RegisteredServer;
 import net.elytrium.limboapi.api.event.LoginLimboRegisterEvent;
 import io.github.brainage04.restartlounge.RestartLounge;
 import net.kyori.adventure.text.Component;
@@ -45,9 +47,12 @@ public class ReconnectListener {
         return false;
       }
 
-      // Velocity gives no reason when the connection to the server breaks, as in a crash: it only builds this message for
-      // the player (ConnectedPlayer.handleConnectionException(RegisteredServer, Throwable, boolean) in Velocity 4.2.0).
-      Component kickReason = kickEvent.getServerKickReason().orElse(Component.translatable("velocity.error.connected-server-error"));
+      Component kickReason = kickEvent.getServerKickReason().orElse(Component.empty());
+      if (kickEvent.getServerKickReason().isEmpty() && isPlayingOn(kickEvent.getPlayer(), kickEvent.getServer())) {
+        // Velocity gives no reason when the connection to the server breaks, as in a crash: it only builds this message for
+        // the player (ConnectedPlayer.handleConnectionException(RegisteredServer, Throwable, boolean) in Velocity 4.2.0).
+        kickReason = Component.translatable("velocity.error.connected-server-error");
+      }
       String kickMessage = SERIALIZER.serialize(kickReason);
       boolean match = this.plugin.triggerMessage.matcher(kickMessage).matches();
       if (CONFIG.debug) {
@@ -67,5 +72,10 @@ public class ReconnectListener {
         return false;
       }
     });
+  }
+
+  /** False for a player whose first server cannot be reached, which kickedDuringServerConnect does not report. */
+  private static boolean isPlayingOn(Player player, RegisteredServer server) {
+    return player.getCurrentServer().filter(connection -> connection.getServer().equals(server)).isPresent();
   }
 }

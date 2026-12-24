@@ -31,7 +31,8 @@ def main():
     ap.add_argument("--empty-room", action="store_true", help="use-limbo without a map, instead of the frozen world")
     args = ap.parse_args()
     work = Path(args.work).resolve()
-    shutil.rmtree(work, ignore_errors=True)
+    if work.exists():
+        ap.error("--work must be a new folder: %s" % work)
     out = work / "out"
     out.mkdir(parents=True)
     secret = secrets.token_hex(12)
@@ -168,6 +169,18 @@ try = ["lobby", "survival"]
             time.sleep(3)
             start(name)
             back(name, since)
+        # Nobody was playing there, so a player whose first server is down is not held.
+        log = out / "player-late.jsonl"
+        clients["survival"][0].terminate()
+        clients.pop("survival")
+        time.sleep(2)
+        servers["survival"].stop("stop", 60)
+        late = subprocess.run([sys.executable, str(HERE / "probe_client.py"), "--port", str(PORTS["proxy"]), "--name", "Late",
+                               "--address", "survival.test", "--log", str(log), "--seconds", "20"], stdout=subprocess.DEVNULL)
+        rows = [json.loads(line)["event"] for line in log.read_text().splitlines()]
+        if late.returncode != 3 or "disconnect" not in rows or "title" in rows:
+            raise SystemExit("a player who joined a stopped server got %s" % rows)
+        print("[run] survival: a player who joins while it is down gets Velocity's message", flush=True)
         time.sleep(1)
         samples = json.loads((data / "restarts.json").read_text())["samples"]
         shutil.copy(data / "restarts.json", out)

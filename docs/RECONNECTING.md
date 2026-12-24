@@ -9,6 +9,8 @@ A player is held when the server they are on disconnects them and the whole reas
 
 Every second the proxy pings that server (`check-interval`). Once it answers, the player waits another 2 seconds (`join-delay`) and is sent back. Servers that are down at the same time are independent of each other.
 
+Crashes need `failover-on-unexpected-server-disconnect = true` in `velocity.toml`, which is its default. A server that hangs without closing its connections is not covered: Velocity disconnects those players itself when `read-timeout` runs out.
+
 A player who joins while the server is already down is not held and gets Velocity's own message. When the proxy itself stops, everybody is disconnected.
 
 ## The estimate

@@ -84,9 +84,7 @@ public class Config extends YamlSerializable {
     public int maxRecordSeconds = 1800;
     @Comment(value = @CommentValue("File with the recorded restarts, relative to the plugin directory"))
     public String historyFile = "restarts.json";
-    @Comment(value = @CommentValue("Optional file a restart script can write before it stops a server, see docs/RECONNECTING.md"))
-    public String hintFile = "next-restart.{server}.json";
-    @Comment(value = @CommentValue("Such a file is ignored when it is older than this"))
+    @Comment(value = @CommentValue("A restart hint (see docs/RECONNECTING.md) older than this is ignored"))
     public int hintMaxAgeSeconds = 300;
   }
 

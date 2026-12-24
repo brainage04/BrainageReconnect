@@ -20,6 +20,8 @@ package io.github.brainage04.restartlounge.handler;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.velocitypowered.api.network.ProtocolVersion;
+import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
 import com.velocitypowered.api.proxy.server.ServerInfo;
 import io.github.brainage04.restartlounge.Fake;
@@ -62,6 +64,8 @@ class ReconnectHandlerTest {
     CountDownLatch sentBack = new CountDownLatch(1);
     LimboPlayer player = Fake.of(LimboPlayer.class, new Fake()
         .answer("getScheduledExecutor", args -> eventLoop)
+        .answer("getProxyPlayer", args -> Fake.of(Player.class, new Fake()
+            .answer("getProtocolVersion", version -> ProtocolVersion.MINECRAFT_26_3)))
         .answer("disconnect", args -> {
           if (args.length == 1 && args[0] == server) {
             sentBack.countDown();

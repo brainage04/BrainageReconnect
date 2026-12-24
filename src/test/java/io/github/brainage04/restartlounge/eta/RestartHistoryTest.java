@@ -69,7 +69,8 @@ class RestartHistoryTest {
   @Test
   void anUnreadableFileIsReported() throws IOException {
     Path file = this.dir.resolve("restarts.json");
-    for (String text : List.of("", "{not json", "{}", "{\"samples\":[{\"durationMs\":44000,\"at\":\"2026-10-17T07:28:32Z\"}]}")) {
+    for (String text : List.of("", "{not json", "{}", "{\"samples\":[{\"durationMs\":44000,\"at\":\"2026-10-17T07:28:32Z\"}]}",
+        "{\"samples\":[{\"server\":\"survival\",\"cause\":\"unknown\",\"durationMs\":0,\"at\":\"2026-10-17T07:28:32Z\"}]}")) {
       Files.writeString(file, text);
       assertThrows(IOException.class, () -> new RestartHistory(file).load(), text);
     }

@@ -23,6 +23,7 @@ import com.google.common.collect.ImmutableList;
 import com.velocitypowered.api.command.CommandSource;
 import com.velocitypowered.api.command.SimpleCommand;
 import com.velocitypowered.api.permission.Tristate;
+import com.velocitypowered.api.proxy.server.RegisteredServer;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -115,17 +116,16 @@ public class RestartLoungeCommand implements SimpleCommand {
   private enum Subcommand {
     STATUS("Show each server's restart estimate and recorded restarts.", (RestartLoungeCommand parent, CommandSource source, String[] args) -> {
       RestartEstimator estimator = parent.plugin.estimator();
-      Map<String, Map<String, List<RestartSample>>> servers = estimator.samples().stream().collect(Collectors.groupingBy(
-          RestartSample::server, TreeMap::new, Collectors.groupingBy(RestartSample::cause, TreeMap::new, Collectors.toList())));
-      if (servers.isEmpty()) {
-        source.sendMessage(Component.text("No restarts recorded yet.", NamedTextColor.YELLOW));
+      List<RestartSample> samples = estimator.samples();
+      for (RegisteredServer registered : parent.plugin.servers()) {
+        String server = registered.getServerInfo().getName();
+        Map<String, List<RestartSample>> causes = samples.stream().filter(sample -> sample.server().equals(server))
+            .collect(Collectors.groupingBy(RestartSample::cause, TreeMap::new, Collectors.toList()));
+        source.sendMessage(Component.text(server + ": about " + EtaView.mmssCeil(estimator.estimateMillis(server, RestartHint.UNKNOWN, 0))
+            + (causes.isEmpty() ? " (default, nothing recorded yet)" : ""), NamedTextColor.YELLOW));
+        causes.forEach((cause, restarts) -> source.sendMessage(Component.text("  " + cause + ": "
+            + restarts.stream().map(sample -> EtaView.mmss(sample.durationMillis())).collect(Collectors.joining(", ")), NamedTextColor.WHITE)));
       }
-      servers.forEach((server, causes) -> {
-        source.sendMessage(Component.text(server + ": about "
-            + EtaView.mmssCeil(estimator.estimateMillis(server, RestartHint.UNKNOWN, 0)), NamedTextColor.YELLOW));
-        causes.forEach((cause, samples) -> source.sendMessage(Component.text("  " + cause + ": "
-            + samples.stream().map(sample -> EtaView.mmss(sample.durationMillis())).collect(Collectors.joining(", ")), NamedTextColor.WHITE)));
-      });
     }),
     RELOAD("Reload config.", (RestartLoungeCommand parent, CommandSource source, String[] args) -> {
       try {

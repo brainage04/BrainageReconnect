@@ -16,6 +16,9 @@ import net.kyori.adventure.text.TextReplacementConfig;
 
 /** Limbo shares map chunks, but has no entity tracker or player chat. Own only the held sessions here. */
 public final class Lounge {
+  /** The flat ground that the comment on world.spread-players asks for. Once it is full, players share its cells. */
+  private static final int SPREAD_WIDTH = 19;
+  private static final int SPREAD_ROWS = 5;
   private final Map<LimboPlayer, Member> members = new HashMap<>();
   // Limbo's own player entity is 1 (LimboImpl.createJoinGamePacket), and a departed player's ID must
   // not be reused, so held sessions get high, increasing IDs.
@@ -211,13 +214,13 @@ public final class Lounge {
         this.z = CONFIG.world.playerCoords.z + (slot == 0 ? 2 : -2);
         this.yaw = slot == 0 ? 180 : 0;
       } else {
-        int cell = slot - 2;
+        int cell = (slot - 2) % (SPREAD_WIDTH * SPREAD_ROWS - 1);
         // Skip the first player's (centre, +2) cell.
-        if (cell >= 47) {
+        if (cell >= 2 * SPREAD_WIDTH + SPREAD_WIDTH / 2) {
           cell++;
         }
-        this.x = CONFIG.world.playerCoords.x - 9 + cell % 19;
-        this.z = CONFIG.world.playerCoords.z + cell / 19;
+        this.x = CONFIG.world.playerCoords.x - SPREAD_WIDTH / 2 + cell % SPREAD_WIDTH;
+        this.z = CONFIG.world.playerCoords.z + cell / SPREAD_WIDTH;
         this.yaw = CONFIG.world.playerCoords.yaw;
       }
       this.y = CONFIG.world.playerCoords.y;

@@ -4,7 +4,7 @@ RestartLounge is a server-side Velocity plugin for Minecraft 26.3 that keeps pla
 
 ## Features
 
-- **Any backend**: Paper, Fabric or other servers behind one Velocity proxy, with nothing to install on them
+- **Any backend**: Paper, Fabric or other servers behind one Velocity proxy (the plugin runs on the proxy only)
 - **Stops and crashes**: players who were on the server are held in both cases (joining a server that is already down still gives Velocity's own message)
 - **Time left**: title, action bar and boss bar with the elapsed time, estimate, time left and percentage ("taking longer than usual" once the estimate is over)
 - **Estimate per server**: the median of that server's last 7 restarts, saved across proxy restarts
@@ -42,6 +42,10 @@ RestartLounge is a server-side Velocity plugin for Minecraft 26.3 that keeps pla
 For the ready-made room, copy [deploy/config.yml](deploy/config.yml) and [waiting_room.schem](waiting-room/out/waiting_room.schem) to `plugins/restartlounge/`.
 
 ## Compatibility
+
+Works with any server that already runs behind Velocity. To set one up, follow Velocity's guides for [player information forwarding](https://docs.papermc.io/velocity/player-information-forwarding) and [securing your servers](https://docs.papermc.io/velocity/security).
+
+Players are only held after a crash with `failover-on-unexpected-server-disconnect = true` in `velocity.toml`, which is the default.
 
 Remove [LimboReconnect](https://github.com/Elytrium/LimboReconnect) first, because both plugins would hold the same players.
 

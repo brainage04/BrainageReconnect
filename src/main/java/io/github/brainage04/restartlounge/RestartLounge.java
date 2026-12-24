@@ -47,6 +47,7 @@ import java.nio.file.StandardCopyOption;
 import java.time.Instant;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.Collection;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
@@ -239,6 +240,10 @@ public class RestartLounge {
     return history;
   }
 
+  public Collection<RegisteredServer> servers() {
+    return this.server.getAllServers();
+  }
+
   public RestartEstimator estimator() {
     return this.estimator;
   }
@@ -246,7 +251,7 @@ public class RestartLounge {
   /** A player of this server is held: joins its running outage or starts one. Pair with {@link #leaveOutage}. */
   public OutageTracker.Outage joinOutage(String serverName) {
     return this.tracker.join(serverName, () -> {
-      Path file = this.dataDirectory.resolve(CONFIG.eta.hintFile.replace("{server}", serverName));
+      Path file = this.dataDirectory.resolve("next-restart." + serverName + ".json");
       RestartHint hint = RestartHint.take(file, Instant.now(), Duration.ofSeconds(CONFIG.eta.hintMaxAgeSeconds), LOGGER);
       return new OutageTracker.Start(this.estimator.estimateMillis(serverName, hint.cause(), hint.floorMillis()), hint.cause());
     });

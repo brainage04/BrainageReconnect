@@ -28,9 +28,7 @@ eta:
   max-record-seconds: 1800
   # File with the recorded restarts, relative to the plugin directory
   history-file: "restarts.json"
-  # Optional file a restart script can write before it stops a server, see docs/RECONNECTING.md
-  hint-file: "next-restart.{server}.json"
-  # Such a file is ignored when it is older than this
+  # A restart hint (see docs/RECONNECTING.md) older than this is ignored
   hint-max-age-seconds: 300
 world:
   # Dimensions: OVERWORLD, NETHER, THE_END

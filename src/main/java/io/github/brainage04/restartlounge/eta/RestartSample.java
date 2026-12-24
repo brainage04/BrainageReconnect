@@ -21,4 +21,10 @@ import java.time.Instant;
 
 /** One recorded restart of {@code server}: from the first held player to the first answered ping. */
 public record RestartSample(String server, String cause, long durationMillis, Instant at) {
+
+  public RestartSample {
+    if (durationMillis < 1) {
+      throw new IllegalArgumentException("durationMillis must be positive: " + durationMillis);
+    }
+  }
 }

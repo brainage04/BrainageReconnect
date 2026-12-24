@@ -11,6 +11,7 @@ Everything runs on 127.0.0.1. The jars and server folders are arguments. The scr
 - both keep their own clock, estimate and history while they are down at the same time
 - a killed server holds its players like a stopped one
 - a restart hint only counts for its own server
+- a player who joins a server that is already down is not held
 
 `--empty-room` runs it in an empty waiting world instead of the frozen view.
 
@@ -23,11 +24,11 @@ e2e/run_all.sh WORKDIR velocity.jar limboapi.jar FABRIC_RUNTIME fabric-api.jar F
 python3 e2e/report.py WORKDIR/room/out --brief   # a readable timeline per client
 ```
 
-`FABRIC_RUNTIME` is a folder with `fabric-server-launch.jar`, `libraries/` and `versions/` of a Fabric 26.3 server.
+`FABRIC_RUNTIME` is a folder with `fabric-server-launch.jar`, `libraries/` and `versions/` of a Fabric 26.3 server. The unit tests include the waiting room's generator, which needs `BRAINAGE_MAPS_TOOLS` (see [its README](../waiting-room/README.md#regenerate)).
 
 ## Two real clients in the waiting room
 
-`run_lounge.py` starts two Minecraft 26.3 clients on private Xvfb displays. It checks Tab, player entities and skins, chat, movement, the room's walls, the return after a fall, the two sounds, and that a player who leaves disappears for the other one. `python3 e2e/run_lounge.py --help` lists its arguments. It needs about 8 GiB of memory.
+`run_lounge.py` starts two Minecraft clients (26.3, or 26.2 with `--minecraft-version`) on private Xvfb displays. It checks Tab, player entities and skins, chat, movement, the room's walls, the return after a fall, the two sounds, and that a player who leaves disappears for the other one. `python3 e2e/run_lounge.py --help` lists its arguments. It needs about 8 GiB of memory.
 
 `lounge-profiles.json` holds two public signed Mojang skin profiles for the offline test players.
 

@@ -55,6 +55,7 @@ def main():
     ap.add_argument("--client-args", required=True)
     ap.add_argument("--minecraft-jar", default=str(Path.home() / ".gradle/caches/fabric-loom/26.3/minecraft-merged.jar"),
                     help="clean vanilla merged 26.3 jar, not a mod workspace's interface-injected jar")
+    ap.add_argument("--minecraft-version", default="26.3", help="version of the clients and server given, 26.2 or 26.3")
     ap.add_argument("--native-libraries", required=True)
     ap.add_argument("--dri-path", required=True)
     for key in ("velocity-jar", "limboapi-jar", "plugin-jar", "fabric-runtime", "fabric-api-jar", "fabric-proxy-jar"):
@@ -88,7 +89,7 @@ def main():
         for path in classes.rglob("*.class"):
             jar.write(path, path.relative_to(classes))
         jar.writestr("fabric.mod.json", json.dumps({"schemaVersion": 1, "id": "lounge_e2e", "version": "1.0.0",
-            "environment": "client", "mixins": ["lounge-e2e.mixins.json"], "depends": {"minecraft": "26.3"}}))
+            "environment": "client", "mixins": ["lounge-e2e.mixins.json"], "depends": {"minecraft": args.minecraft_version}}))
         jar.writestr("lounge-e2e.mixins.json", json.dumps({"required": True, "package": "lounge.e2e.mixin", "compatibilityLevel": "JAVA_25",
             "client": ["LoungeClient", "LoungePackets", "NetworkPing"], "injectors": {"defaultRequire": 1}}))
     proxy_classes = work / "proxy-classes"
