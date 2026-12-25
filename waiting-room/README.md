@@ -15,7 +15,7 @@ Signs, left to right (every line is 15 characters or fewer and 90 font pixels or
 
 Sign 1 ends with `automatically` on line 4. There are two blocks between the signs, so a second player who stands in front of the first one does not hide them.
 
-The spawn looks slightly up, so the title and the time left stand against the sky and the signs show between them and the hearts. `e2e/test_waiting_room.py` checks this for the common window sizes and fields of view.
+Players look slightly up when they arrive, so the title and the time left stand above the signs. The first player, who stands two blocks behind `player-coords`, sees both signs between the time left and the hearts. `e2e/test_waiting_room.py` checks this for that spot, with the common window sizes and fields of view.
 
 ![Spawn view](out/preview-spawn.png)
 
