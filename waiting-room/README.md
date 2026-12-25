@@ -69,7 +69,7 @@ world:
     yaw: 180.0
 ```
 
-`world-coords` is where the schematic's (0, 0, 0) corner goes; the schematic spans x 0..31, y 100..120, z 0..21. `player-coords` is on the floor (the floor blocks are at y 110), on the line between the two signs, 4 blocks in front of them, looking north (yaw 180) and slightly up (pitch -11). `waiting_room.json` holds the same numbers, derived from `world-coords` by the generator: if you change `world-coords`, add the offset to `player-coords` (or change `WORLD_COORDS` in the generator and regenerate).
+`world-coords` is where the schematic's (0, 0, 0) corner goes. The schematic spans x 0..31, y 100..120, z 0..21. `player-coords` is on the floor (the floor blocks are at y 110), on the line between the two signs, 4 blocks in front of them, looking north (yaw 180) and slightly up (pitch -11). `waiting_room.json` holds the same numbers, derived from `world-coords` by the generator: if you change `world-coords`, add the offset to `player-coords` (or change `WORLD_COORDS` in the generator and regenerate).
 
 ## Previews
 

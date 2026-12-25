@@ -197,9 +197,10 @@ def main():
         def at(elapsed):
             time.sleep(max(0, start + elapsed - time.time()))
 
-        own = wait_for(lambda: next((r["value"]["self"] for r in snapshots(a["evidence"], start)
-                                     if r["value"]["self"]["y"] == 111), None), "Alice at her lounge spawn", 30)
-        view = " ".join(str(own[key]) for key in ("x", "y", "z", "yaw", "pitch"))
+        # Lounge.java puts the first player two blocks behind player-coords.
+        spawn = json.loads((Path(args.waiting_room) / "waiting_room.json").read_text())["playerCoords"]
+        view = f"{spawn['x']} {spawn['y']} {spawn['z'] + 2} {spawn['yaw']} {spawn['pitch']}"
+        command(a, "pose", view)
         command(b, "pose", "16 111 17 180 0")
         at(22)
         capture(a, "02-waiting-room")
