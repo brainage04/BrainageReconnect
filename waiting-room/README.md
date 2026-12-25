@@ -8,12 +8,12 @@ part of the wall. This stops walking and jumping off even when approaching a cor
 
 Signs, left to right (every line is 15 characters or fewer and 90 font pixels or fewer, the width the client cuts off at):
 
-| Sign | Line 2 | Line 3 |
-| --- | --- | --- |
-| 1 | `You will be` | `brought back` |
-| 2 | `Hang tight!` | |
+| Sign | Text |
+| --- | --- |
+| 1 | `You will be`, `brought back`, `automatically` (lines 1 to 3) |
+| 2 | `Hang tight!` (line 2) |
 
-Sign 1 ends with `automatically` on line 4. There are two blocks between the signs, so a second player who stands in front of the first one does not hide them.
+There are two blocks between the signs, so a second player who stands in front of the first one does not hide them.
 
 Players look slightly up when they arrive, so the title and the time left stand above the signs. The first player, who stands two blocks behind `player-coords`, sees both signs between the time left and the hearts. `e2e/test_waiting_room.py` checks this for that spot, with the common window sizes and fields of view.
 

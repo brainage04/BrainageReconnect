@@ -54,6 +54,7 @@ failover-on-unexpected-server-disconnect = true
 enabled = false
 """
 
+VIEW_DISTANCE = 4  # chunks
 SERVER_PROPERTIES = """online-mode=false
 server-ip=127.0.0.1
 server-port={port}
@@ -176,7 +177,7 @@ def main():
     ap.add_argument("--abandon-idle", type=float, default=30, help="seconds of idle time between the abandoned outage and the next one")
     ap.add_argument("--long-last", type=float, default=25, help="seconds the last restart is held down on purpose")
     ap.add_argument("--control", help="stack mode: keep the stack up and take restart requests through files in this directory")
-    ap.add_argument("--view-distance", type=int, default=4, help="view distance of the game server, in chunks")
+    ap.add_argument("--view-distance", type=int, default=VIEW_DISTANCE, help="view distance of the game server, in chunks")
     ap.add_argument("--keep-history", action="store_true", help="do not start from an empty restart history")
     ap.add_argument("--proxy-port", type=int, default=25577)
     ap.add_argument("--probe-ping-interval", type=float, default=0)

@@ -19,7 +19,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from run_e2e import HERE, SERVER_PROPERTIES, VELOCITY_TOML, Proc, patch_yaml
+from run_e2e import HERE, SERVER_PROPERTIES, VELOCITY_TOML, VIEW_DISTANCE, Proc, patch_yaml
 
 PORTS = {"proxy": 25677, "survival": 25678, "lobby": 25679}
 
@@ -51,7 +51,7 @@ def main():
     (lobby / "config" / "FabricProxy-Lite.toml").write_text('hackOnlineMode = true\nsecret = "%s"\n' % secret)
     for name, folder in (("survival", survival), ("lobby", lobby)):
         (folder / "eula.txt").write_text("eula=true\n")
-        (folder / "server.properties").write_text(SERVER_PROPERTIES.format(port=PORTS[name]))
+        (folder / "server.properties").write_text(SERVER_PROPERTIES.format(port=PORTS[name], view_distance=VIEW_DISTANCE))
 
     proxy_dir = work / "proxy"
     plugins = proxy_dir / "plugins"
