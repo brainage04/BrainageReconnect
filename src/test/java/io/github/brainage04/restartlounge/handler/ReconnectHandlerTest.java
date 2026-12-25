@@ -56,6 +56,28 @@ class ReconnectHandlerTest {
       throw new IllegalStateException("scheduler shut down");
     });
 
+    assertTrue(this.isSentBack(harness, new Fake()), "the player was never sent back to the backend");
+    assertFalse(harness.logger.calls("warn").isEmpty());
+  }
+
+  @Test
+  void theWaitShowsInTheTitleAndTheBossBarOnly() throws InterruptedException {
+    PluginHarness harness = new PluginHarness(this.dir);
+    harness.plugin.reload();
+    harness.set("check-interval", "10");
+    harness.set("join-delay", "10");
+    harness.plugin.reload();
+    Fake proxyPlayer = new Fake();
+
+    assertTrue(this.isSentBack(harness, proxyPlayer), "the player was never sent back to the backend");
+    assertFalse(proxyPlayer.calls("showTitle").isEmpty());
+    assertFalse(proxyPlayer.calls("showBossBar").isEmpty());
+    assertTrue(proxyPlayer.calls("sendActionBar").isEmpty(), "the line above the hotbar repeats the title");
+  }
+
+  /** Holds a player whose server answers at once, and waits until they are sent back to it. */
+  private boolean isSentBack(PluginHarness harness, Fake proxyPlayer) throws InterruptedException {
+    proxyPlayer.answer("getProtocolVersion", version -> ProtocolVersion.MINECRAFT_26_3);
     Fake backend = new Fake()
         .answer("ping", args -> CompletableFuture.completedFuture(null))
         .answer("getServerInfo", args -> new ServerInfo("game", InetSocketAddress.createUnresolved("localhost", 25565)));
@@ -64,8 +86,7 @@ class ReconnectHandlerTest {
     CountDownLatch sentBack = new CountDownLatch(1);
     LimboPlayer player = Fake.of(LimboPlayer.class, new Fake()
         .answer("getScheduledExecutor", args -> eventLoop)
-        .answer("getProxyPlayer", args -> Fake.of(Player.class, new Fake()
-            .answer("getProtocolVersion", version -> ProtocolVersion.MINECRAFT_26_3)))
+        .answer("getProxyPlayer", args -> Fake.of(Player.class, proxyPlayer))
         .answer("disconnect", args -> {
           if (args.length == 1 && args[0] == server) {
             sentBack.countDown();
@@ -76,8 +97,7 @@ class ReconnectHandlerTest {
     ReconnectHandler handler = new ReconnectHandler(harness.plugin, server);
     try {
       eventLoop.execute(() -> handler.onSpawn(Fake.of(Limbo.class), player));
-      assertTrue(sentBack.await(10, TimeUnit.SECONDS), "the player was never sent back to the backend");
-      assertFalse(harness.logger.calls("warn").isEmpty());
+      return sentBack.await(10, TimeUnit.SECONDS);
     } finally {
       eventLoop.shutdownNow();
     }

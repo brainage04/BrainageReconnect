@@ -16,7 +16,40 @@ import sys
 import time
 import zipfile
 
+from run_e2e import patch_yaml
+
 HERE = Path(__file__).resolve().parent
+
+# The scene of the frozen view: a cabin with a path and two trees on the flat world, whose ground is at y -61.
+CABIN = """time set noon
+fill -5 -60 -8 5 -57 -2 spruce_planks hollow
+fill -5 -60 -8 -5 -57 -8 stripped_spruce_log
+fill 5 -60 -8 5 -57 -8 stripped_spruce_log
+fill -5 -60 -2 -5 -57 -2 stripped_spruce_log
+fill 5 -60 -2 5 -57 -2 stripped_spruce_log
+fill -6 -57 -1 6 -57 -1 spruce_stairs[facing=north]
+fill -6 -56 -2 6 -56 -2 spruce_stairs[facing=north]
+fill -6 -55 -3 6 -55 -3 spruce_stairs[facing=north]
+fill -6 -54 -4 6 -54 -4 spruce_stairs[facing=north]
+fill -6 -53 -5 6 -53 -5 spruce_slab
+fill -6 -54 -6 6 -54 -6 spruce_stairs[facing=south]
+fill -6 -55 -7 6 -55 -7 spruce_stairs[facing=south]
+fill -6 -56 -8 6 -56 -8 spruce_stairs[facing=south]
+fill -6 -57 -9 6 -57 -9 spruce_stairs[facing=south]
+fill -5 -56 -7 5 -56 -3 spruce_planks
+fill -5 -55 -6 5 -55 -4 spruce_planks
+fill -5 -54 -5 5 -54 -5 spruce_planks
+fill -4 -59 -2 -2 -58 -2 glass_pane[east=true,west=true]
+fill 2 -59 -2 4 -58 -2 glass_pane[east=true,west=true]
+setblock 0 -60 -2 spruce_door[half=lower,facing=north]
+setblock 0 -59 -2 spruce_door[half=upper,facing=north]
+setblock -1 -58 -1 wall_torch[facing=south]
+setblock 1 -58 -1 wall_torch[facing=south]
+fill 0 -61 -1 0 -61 14 dirt_path
+place feature oak -11 -60 -4
+place feature oak 11 -60 -6
+"""
+CABIN_VIEW = "0.5 -60 11.5 180 -4"
 
 
 def wait_for(predicate, description, timeout=90):
@@ -64,9 +97,12 @@ def main():
     ap.add_argument("--game-port", type=int, default=25738)
     ap.add_argument("--display", type=int, default=437)
     ap.add_argument("--hold-seconds", type=float, default=120)
+    ap.add_argument("--gallery", action="store_true",
+                    help="take the five store pictures instead of running the checks, with players in default skins")
     ap.add_argument("--measure-ping", action="store_true", help="observe keepalive RTT and send normal debug-chart ping requests")
-    ap.add_argument("--default-skins", action="store_true", help="give the players no skin of their own, for the gallery picture")
     args = ap.parse_args()
+    # The pictures are 2560x1440, on which 5 is the GUI scale that a client picks itself. The whole view is loaded.
+    width, height, gui_scale, view_distance = (2560, 1440, 5, 12) if args.gallery else (1600, 900, 3, 4)
     work, renders = Path(args.work).resolve(), Path(args.renders).resolve()
     work.mkdir(parents=True, exist_ok=True)
     if renders.exists() and any(renders.iterdir()):
@@ -104,7 +140,7 @@ def main():
                 jar.write(path, path.relative_to(proxy_classes))
         jar.writestr("velocity-plugin.json", json.dumps({"id": "loungefixture", "name": "Lounge e2e profiles",
             "version": "test", "main": "lounge.e2e.LoungeProfiles", "authors": ["brainage04"]}))
-    profiles = "{}" if args.default_skins else (HERE / "lounge-profiles.json").read_text()
+    profiles = "{}" if args.gallery else (HERE / "lounge-profiles.json").read_text()
     (plugins.parent / "lounge-profiles.json").write_text(profiles)
     if args.measure_ping:
         subprocess.run(["javac", "-proc:none", "-cp", args.velocity_jar, "-d", str(proxy_classes),
@@ -128,8 +164,8 @@ def main():
     def command(client, name, text=""):
         (client["control"] / name).write_text(text)
 
-    def capture(client, suffix):
-        target = renders / (client["name"] + "-" + suffix + ".png")
+    def capture(client, name):
+        target = renders / (name + ".png")
         target.unlink(missing_ok=True)
         t = time.time()
         command(client, "capture", str(target))
@@ -145,6 +181,54 @@ def main():
                 return row
         return None
 
+    def hold(seconds):
+        """Stops the game server for a while and returns when both clients are in the lounge."""
+        (ctl / "restart.done").unlink(missing_ok=True)
+        start = time.time()
+        (ctl / "restart").write_text(str(seconds))
+        for client in clients:
+            wait_for(lambda: any(r["event"] == "title" and r["wall"] >= start for r in rows(client["evidence"])), "held", 90)
+        return time.time()
+
+    def take_gallery(a, b):
+        """The five store pictures. The estimate is 60 seconds, the default before any restart is recorded."""
+        start = hold(62)  # with the start of the server, this is longer than the estimate
+
+        def at(elapsed):
+            time.sleep(max(0, start + elapsed - time.time()))
+
+        own = wait_for(lambda: next((r["value"]["self"] for r in snapshots(a["evidence"], start)
+                                     if r["value"]["self"]["y"] == 111), None), "Alice at her lounge spawn", 30)
+        view = " ".join(str(own[key]) for key in ("x", "y", "z", "yaw", "pitch"))
+        command(b, "pose", "16 111 17 180 0")
+        at(22)
+        capture(a, "02-waiting-room")
+        # Looking down puts the other player's face above the title.
+        command(a, "pose", "16 111 11 180 0")
+        command(b, "pose", "16 111 7 0 20")
+        command(b, "tab")
+        at(34)
+        capture(b, "01-shared-lounge")
+        (b["control"] / "tab").unlink()
+        command(b, "pose", "16 111 17 180 0")
+        command(a, "pose", view)
+        at(64)
+        capture(a, "03-longer-than-usual")
+        wait_for(lambda: any(r["event"] == "title" and r["wall"] >= start and r["value"].startswith("Connecting")
+                             for r in rows(a["evidence"])), "server is back", 200)
+        capture(a, "04-server-is-back")
+        wait_for(lambda: all(sum(r["event"] == "join" for r in rows(c["evidence"])) >= 3 for c in clients),
+                 "both clients returned to backend", 90)
+        wait_for(lambda: (ctl / "restart.done").exists(), "backend restarted", 90)
+
+        patch_yaml(work / "stack/proxy/plugins/restartlounge/config.yml", {"use-limbo": "false"})
+        (ctl / "proxy-console").write_text("restartlounge reload\n")
+        (ctl / "console").write_text(CABIN + f"tp {a['name']} {CABIN_VIEW}\ntp {b['name']} 0.5 -60 30.5\n")
+        time.sleep(15)
+        start = hold(30)
+        at(20)
+        capture(a, "05-frozen-view")
+
     def stop(process):
         if process.poll() is None:
             process.terminate()
@@ -157,7 +241,7 @@ def main():
     report = {}
     try:
         stack_cmd = [sys.executable, str(HERE / "run_e2e.py"), "--work", str(work / "stack"), "--control", str(ctl),
-                     "--clients", "0", "--proxy-port", str(args.proxy_port), "--game-port", str(args.game_port)]
+                     "--clients", "0", "--view-distance", str(view_distance), "--proxy-port", str(args.proxy_port), "--game-port", str(args.game_port)]
         for key in ("velocity_jar", "limboapi_jar", "plugin_jar", "fabric_runtime", "fabric_api_jar", "fabric_proxy_jar", "waiting_room"):
             stack_cmd += ["--" + key.replace("_", "-"), getattr(args, key)]
         stack = start(stack_cmd, work / "stack.log", own_session=True)
@@ -178,13 +262,13 @@ def main():
             evidence = game_dir / "evidence.jsonl"
             evidence.unlink(missing_ok=True)
             (game_dir / "options.txt").write_text("\n".join([
-                "version:5023", "guiScale:3", "maxFps:20", "renderDistance:4", "simulationDistance:5", "fov:0.0",
+                "version:5023", f"guiScale:{gui_scale}", "maxFps:20", f"renderDistance:{view_distance}", "simulationDistance:5", "fov:0.0",
                 "enableVsync:false", "pauseOnLostFocus:false", "cloudStatus:0", "soundCategory_master:0.0",
                 "onboardAccessibility:false", "skipMultiplayerWarning:true", "tutorialStep:none", "modelPart_hat:true", ""]))
             display = ":" + str(args.display + index)
-            start(["Xvfb", display, "-screen", "0", "1600x900x24", "-nolisten", "tcp"], game_dir / "xvfb.log")
+            start(["Xvfb", display, "-screen", "0", f"{width}x{height}x24", "-nolisten", "tcp"], game_dir / "xvfb.log")
             client_args = template.copy()
-            for key, value in (("--username", name), ("--gameDir", str(game_dir)), ("--width", "1600"), ("--height", "900")):
+            for key, value in (("--username", name), ("--gameDir", str(game_dir)), ("--width", str(width)), ("--height", str(height))):
                 client_args[client_args.index(key) + 1] = value
             client_args = [a for a in client_args if not a.startswith(("-Xmx", "-XX:ActiveProcessorCount", "-Dfabric.addMods"))]
             client_args[:0] = ["-Xmx2500M", "-XX:ActiveProcessorCount=3", "-Dfabric.addMods=" + str(mod),
@@ -202,17 +286,21 @@ def main():
             clients.append(dict(name=name, evidence=evidence, control=control, process=process, display=display))
         wait_for(lambda: all(snapshots(c["evidence"]) for c in clients), "both real clients in backend", 240)
         a, b = clients
+        if args.gallery:
+            time.sleep(10)
+            take_gallery(a, b)
+            report["ok"] = True
+            return
         hold_start = time.time()
         (ctl / "restart").write_text(str(args.hold_seconds))
         first = [wait_for(lambda c=c, p=p: see_peer(c, p["name"], hold_start), "tab and entity at both clients", 90)
                  for c, p in ((a, b), (b, a))]
         report["mutual_tab_and_player_entities"] = first
         assigned_spawn = first[0]["value"]["self"]
-        if not args.default_skins:
-            for client, peer in ((a, b), (b, a)):
-                wait_for(lambda: any(p["name"] == peer["name"] and p["textures"] and "skins/" in p["skin"]
-                    for r in snapshots(client["evidence"], hold_start) for p in r["value"]["tab"]), "signed skin loaded at peer", 30)
-            report["signed_skins_loaded"] = True
+        for client, peer in ((a, b), (b, a)):
+            wait_for(lambda: any(p["name"] == peer["name"] and p["textures"] and "skins/" in p["skin"]
+                for r in snapshots(client["evidence"], hold_start) for p in r["value"]["tab"]), "signed skin loaded at peer", 30)
+        report["signed_skins_loaded"] = True
         for client, peer in ((a, b), (b, a)):
             text = "hello from " + client["name"] + " <red>literal</red>"
             command(client, "chat", text)
@@ -261,7 +349,7 @@ def main():
             command(c, "tab")
         time.sleep(3)
         for c in clients:
-            capture(c, "held")
+            capture(c, c["name"] + "-held")
         for c in clients:
             sounds = [r for r in rows(c["evidence"]) if r["event"] == "sound" and r["wall"] >= hold_start]
             assert [r["value"] for r in sounds] == ["minecraft:entity.experience_orb.pickup"], sounds
@@ -275,7 +363,9 @@ def main():
                                     and r["wall"] >= hold_start and r["value"].startswith("Connecting"))
             assert 0 <= sounds[1]["wall"] - connecting_title["wall"] < 1, "connecting sound was not sent with the title"
             report[c["name"] + "_hold_sound_packets"] = sounds
-            capture(c, "returned")
+            capture(c, c["name"] + "-returned")
+            bars = [r["value"] for r in rows(c["evidence"]) if r["event"] == "action_bar" and r["wall"] >= hold_start]
+            assert not bars, bars
         report["both_returned_to_backend"] = True
         # A second outage checks removal while another player remains held, then another successful return.
         (ctl / "restart.done").unlink()

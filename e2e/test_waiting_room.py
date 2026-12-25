@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import math
 import os
 from pathlib import Path
 import sys
@@ -49,6 +50,32 @@ class WaitingRoomTest(unittest.TestCase):
         width, height, length, key_at = check_schem.read_blocks(check_schem.read_gzip_nbt(SCHEM))
         stairs = check_schem.check_bench_stairs(key_at, width, height, length)
         self.assertEqual(len(stairs), 12)
+
+    def test_signs_show_between_the_time_left_and_the_hearts(self):
+        """For the first player, at the spawn two blocks behind player-coords (Lounge.java)."""
+        spawn = json.loads((ROOM / "out" / "waiting_room.json").read_text())["spawn"]
+        root = check_schem.read_gzip_nbt(SCHEM)
+        signs = [check_schem.need(entity, "Pos", 11, "block entity")
+                 for _, entity in check_schem.need(root, "BlockEntities", 9, "root")]
+        self.assertEqual(len(signs), 2)
+        eye_height = 1.62
+        pitch = math.radians(spawn["pitch"])
+        # Height of the window in GUI pixels: 240 is the least that Minecraft scales to (Window.calculateScale).
+        for height in (240, 256, 270, 288, 300, 360, 480, 540):
+            subtitle_bottom = 2 * (5 + 9)  # Hud.java:384-389, from the middle of the screen
+            hearts_top = height / 2 - 39  # Hud.java:789
+            for fov in (70, 80, 90, 100, 110):
+                focal = height / 2 / math.tan(math.radians(fov / 2))
+                for _, y, z in signs:
+                    away = spawn["z"] + 2 - (z + 2 / 16)
+                    # WallSignBlock.java:26, the board is from 4.5 to 12.5 sixteenths of its block.
+                    for edge in (4.5 / 16, 12.5 / 16):
+                        down = spawn["y"] + eye_height - (y + edge)
+                        ahead = away * math.cos(pitch) + down * math.sin(pitch)
+                        below = down * math.cos(pitch) - away * math.sin(pitch)
+                        gui_y = below / ahead * focal
+                        self.assertGreater(gui_y, subtitle_bottom, (height, fov))
+                        self.assertLess(gui_y, hearts_top, (height, fov))
 
     @needs_generator
     def test_committed_schematic_is_what_the_generator_builds(self):

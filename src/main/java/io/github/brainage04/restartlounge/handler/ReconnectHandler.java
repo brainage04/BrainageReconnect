@@ -191,25 +191,21 @@ public class ReconnectHandler implements LimboSessionHandler {
     EtaView view = new EtaView(this.plugin.elapsedMillis(this.outage), this.outage.estimateMillis());
     Config.Messages.Bars bars = CONFIG.messages.bars;
     List<Config.Messages.Title> titles;
-    String actionBar;
     String bossBarText;
     BossBar.Color color;
     float progress;
     if (this.connecting) {
       titles = CONFIG.messages.titles.connectingTitles;
-      actionBar = bars.actionBarConnecting;
       bossBarText = bars.bossBarConnecting;
       color = BossBar.Color.GREEN;
       progress = 1.0f;
     } else if (view.overdue()) {
       titles = CONFIG.messages.titles.overdueTitles;
-      actionBar = bars.actionBarOverdue;
       bossBarText = bars.bossBarOverdue;
       color = BossBar.Color.YELLOW;
       progress = 1.0f;
     } else {
       titles = CONFIG.messages.titles.titles;
-      actionBar = bars.actionBar;
       bossBarText = bars.bossBar;
       color = BossBar.Color.BLUE;
       progress = view.progress();
@@ -219,7 +215,6 @@ public class ReconnectHandler implements LimboSessionHandler {
     if (this.titleIndex >= 0) {
       this.player.getProxyPlayer().showTitle(this.plugin.renderTitle(titles.get(this.titleIndex), view));
     }
-    this.player.getProxyPlayer().sendActionBar(this.plugin.render(actionBar, view));
     Component name = this.plugin.render(bossBarText, view);
     if (this.bossBar == null) {
       this.bossBar = BossBar.bossBar(name, progress, color, BossBar.Overlay.NOTCHED_20);
@@ -234,6 +229,5 @@ public class ReconnectHandler implements LimboSessionHandler {
       this.player.getProxyPlayer().hideBossBar(this.bossBar);
       this.bossBar = null;
     }
-    this.player.getProxyPlayer().sendActionBar(Component.empty());
   }
 }

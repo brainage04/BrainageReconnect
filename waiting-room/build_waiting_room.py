@@ -3,9 +3,9 @@
 
 A small floating deepslate lounge (deepslate floor, yellow/black
 hazard edge, waxed copper rails, soul lanterns). The player stands on the floor facing a low wall
-with three waxed signs (what is happening, what will happen, where the time is shown) and a
+with two waxed signs (what will happen) and a
 decorative "progress track" inlaid in the floor in front of it. The wall stays low, so the sky above
-it is clear for the boss bar, the title and the action bar the plugin draws.
+it is clear for the boss bar and the title the plugin draws.
 
 Outputs (waiting-room/out/):
   waiting_room.schem  Sponge schematic v2 at the root (WorldEdit 1.13+), the file LimboAPI loads
@@ -55,16 +55,14 @@ SIGN_Z = 5
 LAMP_X = (MID - 4, MID + 3)
 TOWER_X = ((4, 6), (WIDTH - 1 - 6, WIDTH - 1 - 4))
 # The plugin's player coordinates are whole numbers: the player stands on the line of symmetry, between the two
-# middle signs, and looks straight north.
-PLAYER = (MID, STAND, 8)
-PLAYER_YAW, PLAYER_PITCH = 180.0, 10.0  # yaw 180 looks north (-z)
+# signs, and looks north. The pitch puts the signs between the subtitle and the hearts (e2e/test_waiting_room.py).
+PLAYER = (MID, STAND, 9)
+PLAYER_YAW, PLAYER_PITCH = 180.0, -11.0  # yaw 180 looks north (-z), a negative pitch looks up
 
 # Sign text (front): at most 15 characters and MAX_LINE_PX font pixels a line (a longer line is cut off).
 SIGNS = [
-    (MID - 3, [("", None), ("Server", "dark_red"), ("restarting", "dark_red"), ("", None)]),
-    (MID - 1, [("", None), ("You will be", None), ("brought back", None), ("", None)]),
-    (MID, [("", None), ("automatically", None), ("Hang tight!", "dark_green"), ("", None)]),
-    (MID + 2, [("", None), ("Time left shown", None), ("on your screen", None), ("", None)]),
+    (MID - 2, [("You will be", None), ("brought back", None), ("automatically", None), ("", None)]),
+    (MID + 1, [("", None), ("Hang tight!", "dark_green"), ("", None), ("", None)]),
 ]
 SIGN_WOOD = "pale_oak"
 

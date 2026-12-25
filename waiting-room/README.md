@@ -1,6 +1,6 @@
 # Waiting room
 
-The map RestartLounge holds players in while the game server restarts: a small floating deepslate lounge (deepslate tiles, a yellow/black hazard edge, waxed copper rails, soul lanterns). The player stands on the floor facing a low wall with four waxed signs and a static "progress track" inlaid in the floor in front of it. The wall is low, so the sky above it stays clear for the boss bar, the title and the action bar the plugin draws. There is no door, portal or opening: the platform is fenced all round and floats in the sky.
+The map RestartLounge holds players in while the game server restarts: a small floating deepslate lounge (deepslate tiles, a yellow/black hazard edge, waxed copper rails, soul lanterns). The player stands on the floor facing a low wall with two waxed signs and a static "progress track" inlaid in the floor in front of it. The wall is low, so the sky above it stays clear for the boss bar and the title the plugin draws. There is no door, portal or opening: the platform is fenced all round and floats in the sky.
 
 Invisible barrier blocks stand above the entire copper-rail contour (including the notched corners), from
 world y 112 through 117, except where posts and lanterns stand. The visible rails/solid posts close the lower
@@ -10,12 +10,12 @@ Signs, left to right (every line is 15 characters or fewer and 90 font pixels or
 
 | Sign | Line 2 | Line 3 |
 | --- | --- | --- |
-| 1 | `Server` | `restarting` |
-| 2 | `You will be` | `brought back` |
-| 3 | `automatically` | `Hang tight!` |
-| 4 | `Time left shown` | `on your screen` |
+| 1 | `You will be` | `brought back` |
+| 2 | `Hang tight!` | |
 
-Signs 2 and 3 touch and read as one board. Lines 1 and 4 of each sign are empty so the text sits in the middle.
+Sign 1 ends with `automatically` on line 4. There are two blocks between the signs, so a second player who stands in front of the first one does not hide them.
+
+The spawn looks slightly up, so the title and the time left stand against the sky and the signs show between them and the hearts. `e2e/test_waiting_room.py` checks this for the common window sizes and fields of view.
 
 ![Spawn view](out/preview-spawn.png)
 
@@ -31,7 +31,7 @@ Signs 2 and 3 touch and read as one board. Lines 1 and 4 of each sign are empty 
 | `check_schem.py` | re-reads the `.schem` the way LimboAPI does and checks it against LimboAPI's mapping |
 | `render_previews.sh` | draws the previews |
 
-Size 32 x 21 x 22 blocks (4 chunks), 26 palette entries, 4 block entities (the signs).
+Size 32 x 21 x 22 blocks (4 chunks), 26 palette entries, 2 block entities (the signs).
 
 ## Regenerate
 
@@ -64,12 +64,12 @@ world:
   player-coords:
     x: 16
     y: 111
-    z: 8
-    pitch: 10.0
+    z: 9
+    pitch: -11.0
     yaw: 180.0
 ```
 
-`world-coords` is where the schematic's (0, 0, 0) corner goes; the schematic spans x 0..31, y 100..120, z 0..21. `player-coords` is on the floor (the floor blocks are at y 110), on the line between the two middle signs, 3 blocks in front of them, looking north (yaw 180) and slightly down (pitch 10). `waiting_room.json` holds the same numbers, derived from `world-coords` by the generator: if you change `world-coords`, add the offset to `player-coords` (or change `WORLD_COORDS` in the generator and regenerate).
+`world-coords` is where the schematic's (0, 0, 0) corner goes; the schematic spans x 0..31, y 100..120, z 0..21. `player-coords` is on the floor (the floor blocks are at y 110), on the line between the two signs, 4 blocks in front of them, looking north (yaw 180) and slightly up (pitch -11). `waiting_room.json` holds the same numbers, derived from `world-coords` by the generator: if you change `world-coords`, add the offset to `player-coords` (or change `WORLD_COORDS` in the generator and regenerate).
 
 ## Previews
 
@@ -77,7 +77,7 @@ Drawn by `render_previews.sh` from `out/waiting_room.nbt` with `render_cli.mjs` 
 
 | File | View option |
 | --- | --- |
-| `preview-spawn.png` | `--fov 70`, `spawn@16,12.62,8,180,10`: the player's eye (spawn plus 1.62), the plugin's yaw and pitch, the game's default vertical field of view |
+| `preview-spawn.png` | `--fov 70`, `spawn@16,12.62,9,180,-11`: the player's eye (spawn plus 1.62), the plugin's yaw and pitch, the game's default vertical field of view |
 | `preview-spawn-wide.png` | the same eye at `--fov 100` |
 | `preview-overview.png` | `overview:205,30,30,16,8,11`: orbit camera, yaw 205, pitch 30, 30 blocks from the middle of the platform |
 | `preview-rear.png` | `rear:25,28,34,16,8,11`: from behind the wall |

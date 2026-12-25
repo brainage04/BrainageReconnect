@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Prints the merged timeline of an e2e run (out/timeline.jsonl) as text, one line per event, seconds relative to each
-restart's stop; consecutive identical title/subtitle/action bar lines of one client are collapsed to the changes.
+restart's stop; consecutive identical title/subtitle/boss bar lines of one client are collapsed to the changes.
 
     report.py WORKDIR/out [--client Probe1] [--changes-only]
 """
@@ -14,7 +14,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
     ap.add_argument("--client", default="Probe1")
-    ap.add_argument("--brief", action="store_true", help="drop the per-second title, subtitle, boss bar title/progress and animation lines (the action bar line has the same numbers)")
+    ap.add_argument("--brief", action="store_true", help="drop the per-second title, boss bar title/progress and animation lines (the subtitle has the same numbers)")
     args = ap.parse_args()
     rows = [json.loads(line) for line in Path(args.out, "timeline.jsonl").read_text().splitlines() if line.strip()]
     rows.sort(key=lambda r: r["wall"])
@@ -26,7 +26,7 @@ def main():
             origin = row["wall"]
         if origin is None:
             continue
-        if args.brief and row["event"] in ("title", "subtitle", "titles_animation", "bossbar_title", "bossbar_progress", "clear_titles"):
+        if args.brief and row["event"] in ("title", "titles_animation", "bossbar_title", "bossbar_progress", "clear_titles"):
             continue
         detail = {k: v for k, v in row.items() if k not in ("t", "wall", "src", "event")}
         text = detail.pop("text", None)

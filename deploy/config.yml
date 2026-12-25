@@ -49,14 +49,14 @@ world:
   player-coords:
     x: 16
     y: 111
-    z: 8
-    pitch: 10.0
+    z: 9
+    pitch: -11.0
     yaw: 180.0
 messages:
   reload: "<green>RestartLounge reloaded"
   titles:
     show-delay: 20 # time in ticks
-    # Placeholders in every title, subtitle, action bar and boss bar text below:
+    # Placeholders in every title, subtitle and boss bar text below:
     # {elapsed} time since the hold began (mm:ss), {estimate} estimated total (mm:ss), {left} estimated time left (mm:ss),
     # {percent} percent of the estimate elapsed, {bar} a 10 cell progress bar ({bar_filled} and {bar_empty} are its two halves, to colour them)
     titles:
@@ -82,11 +82,6 @@ messages:
       - title: "<green>Connecting..."
         subtitle: "<white>The server is back"
   bars:
-    # Action bar while waiting
-    action-bar: "<white>{elapsed} <gray>/ <white>~{estimate} <dark_gray>│ <green>about {left} left <dark_gray>│ <aqua>{percent}% <aqua>{bar_filled}<dark_gray>{bar_empty}"
-    # Action bar once the estimate is exceeded
-    action-bar-overdue: "<white>{elapsed} elapsed <dark_gray>│ <yellow>taking longer than usual<gray>, you will be sent back automatically"
-    action-bar-connecting: "<green>The server is back, connecting you now"
     # Boss bar title while waiting; the bar fills with the percentage elapsed
     boss-bar: "<white>Server restarting: {elapsed} / ~{estimate} ({percent}%)"
     boss-bar-overdue: "<yellow>Server restarting: {elapsed}, taking longer than usual"

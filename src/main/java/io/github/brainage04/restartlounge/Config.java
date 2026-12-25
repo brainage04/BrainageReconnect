@@ -147,11 +147,6 @@ public class Config extends YamlSerializable {
 
     public static class Bars {
 
-      @Comment(value = @CommentValue("Action bar while waiting"))
-      public String actionBar = "<white>{elapsed} <gray>/ <white>~{estimate} <dark_gray>\u2502 <green>about {left} left <dark_gray>\u2502 <aqua>{percent}% <aqua>{bar_filled}<dark_gray>{bar_empty}";
-      @Comment(value = @CommentValue("Action bar once the estimate is exceeded"))
-      public String actionBarOverdue = "<white>{elapsed} elapsed <dark_gray>\u2502 <yellow>taking longer than usual<gray>, you will be sent back automatically";
-      public String actionBarConnecting = "<green>The server is back, connecting you now";
       @Comment(value = @CommentValue("Boss bar title while waiting; the bar fills with the percentage elapsed"))
       public String bossBar = "<white>Server restarting: {elapsed} / ~{estimate} ({percent}%)";
       public String bossBarOverdue = "<yellow>Server restarting: {elapsed}, taking longer than usual";
@@ -172,7 +167,7 @@ public class Config extends YamlSerializable {
       public long showDelay = 20;
 
       @Comment(value = {
-          @CommentValue("Placeholders in every title, subtitle, action bar and boss bar text below:"),
+          @CommentValue("Placeholders in every title, subtitle and boss bar text below:"),
           @CommentValue("{elapsed} time since the hold began (mm:ss), {estimate} estimated total (mm:ss), {left} estimated time left (mm:ss),"),
           @CommentValue("{percent} percent of the estimate elapsed, {bar} a 10 cell progress bar ({bar_filled} and {bar_empty} are its two halves, to colour them)")
       })

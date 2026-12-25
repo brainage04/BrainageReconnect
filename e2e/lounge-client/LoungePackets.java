@@ -7,6 +7,7 @@ import net.minecraft.network.protocol.game.ClientboundLoginPacket;
 import net.minecraft.network.protocol.game.ClientboundRespawnPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
+import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.network.protocol.ping.ClientboundPongResponsePacket;
 import net.minecraft.util.Util;
@@ -35,6 +36,11 @@ public class LoungePackets {
   @Inject(method = "setTitleText", at = @At("TAIL"))
   private void lounge$title(ClientboundSetTitleTextPacket packet, CallbackInfo ci) {
     Evidence.event("title", packet.text().getString());
+  }
+
+  @Inject(method = "setActionBarText", at = @At("TAIL"))
+  private void lounge$actionBar(ClientboundSetActionBarTextPacket packet, CallbackInfo ci) {
+    Evidence.event("action_bar", packet.text().getString());
   }
 
   @Inject(method = "handleLogin", at = @At("TAIL"))

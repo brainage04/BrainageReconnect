@@ -59,9 +59,10 @@ server-ip=127.0.0.1
 server-port={port}
 level-type=minecraft:flat
 generate-structures=false
-view-distance=4
+view-distance={view_distance}
 simulation-distance=4
 spawn-protection=0
+level-seed=0
 max-tick-time=-1
 difficulty=peaceful
 spawn-monsters=false
@@ -175,6 +176,7 @@ def main():
     ap.add_argument("--abandon-idle", type=float, default=30, help="seconds of idle time between the abandoned outage and the next one")
     ap.add_argument("--long-last", type=float, default=25, help="seconds the last restart is held down on purpose")
     ap.add_argument("--control", help="stack mode: keep the stack up and take restart requests through files in this directory")
+    ap.add_argument("--view-distance", type=int, default=4, help="view distance of the game server, in chunks")
     ap.add_argument("--keep-history", action="store_true", help="do not start from an empty restart history")
     ap.add_argument("--proxy-port", type=int, default=25577)
     ap.add_argument("--probe-ping-interval", type=float, default=0)
@@ -220,7 +222,7 @@ def main():
         'hackOnlineMode = true\nhackEarlySend = false\nhackMessageChain = false\n'
         'disconnectMessage = "This server requires you to connect through a proxy."\nsecret = "%s"\n' % secret)
     (game_dir / "eula.txt").write_text("eula=true\n")
-    (game_dir / "server.properties").write_text(SERVER_PROPERTIES.format(port=GAME_PORT))
+    (game_dir / "server.properties").write_text(SERVER_PROPERTIES.format(port=GAME_PORT, view_distance=args.view_distance))
 
     java = shutil.which("java")
     game = Proc("game", [java, "-Xmx1500M", "-Dfabric.log.disableAnsi=true", "-jar", "fabric-server-launch.jar", "nogui"], game_dir,
@@ -354,6 +356,7 @@ def main():
             # stack mode: an outside driver (for example a real client under Xvfb) asks for restarts through files in DIR:
             #   echo SECONDS > DIR/restart      -> stop the game, keep it down SECONDS extra, start it; DIR/restart.done has the timings
             #   printf 'say hi\n' > DIR/console   -> type lines into the game server's console
+            #   echo COMMAND > DIR/proxy-console -> type lines into the proxy's console
             #   touch DIR/quit                  -> stop everything
             ctl = Path(args.control)
             ctl.mkdir(parents=True, exist_ok=True)
@@ -363,12 +366,13 @@ def main():
             mark("stack ready", control=str(ctl))
             r = 0
             while not (ctl / "quit").exists():
-                if (ctl / "console").exists():          # lines in DIR/console are typed into the game server's console
-                    lines = (ctl / "console").read_text().splitlines()
-                    (ctl / "console").unlink()
-                    for line in lines:
-                        game.say(line)
-                        mark("console", line=line)
+                for file, server in (("console", game), ("proxy-console", proxy)):
+                    if (ctl / file).exists():
+                        lines = (ctl / file).read_text().splitlines()
+                        (ctl / file).unlink()
+                        for line in lines:
+                            server.say(line)
+                            mark(file, line=line)
                 if (ctl / "restart").exists():
                     extra = float((ctl / "restart").read_text().strip() or 0)
                     (ctl / "restart").unlink()

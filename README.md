@@ -6,7 +6,7 @@ RestartLounge is a server-side Velocity plugin for Minecraft 26.3 that keeps pla
 
 - **Any backend**: Paper, Fabric or other servers behind one Velocity proxy (the plugin runs on the proxy only)
 - **Stops and crashes**: players who were on the server are held in both cases (joining a server that is already down still gives Velocity's own message)
-- **Time left**: title, action bar and boss bar with the elapsed time, estimate, time left and percentage ("taking longer than usual" once the estimate is over)
+- **Time left**: title and boss bar with the elapsed time, estimate, time left and percentage ("taking longer than usual" once the estimate is over)
 - **Estimate per server**: the median of that server's last 7 restarts, saved across proxy restarts
 - **Frozen view or waiting room**: players stay where they were, unable to move (the default), or wait in a room loaded from a schematic
 - **Shared lounge**: held players see each other in Tab and chat with each other, and in a waiting room they also see each other walk around (Minecraft 26.2 and 26.3 clients)
