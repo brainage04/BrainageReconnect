@@ -10,7 +10,6 @@ import json
 import os
 from pathlib import Path
 import shlex
-import shutil
 import signal
 import subprocess
 import sys
@@ -66,6 +65,7 @@ def main():
     ap.add_argument("--display", type=int, default=437)
     ap.add_argument("--hold-seconds", type=float, default=120)
     ap.add_argument("--measure-ping", action="store_true", help="observe keepalive RTT and send normal debug-chart ping requests")
+    ap.add_argument("--default-skins", action="store_true", help="give the players no skin of their own, for the gallery picture")
     args = ap.parse_args()
     work, renders = Path(args.work).resolve(), Path(args.renders).resolve()
     work.mkdir(parents=True, exist_ok=True)
@@ -104,7 +104,8 @@ def main():
                 jar.write(path, path.relative_to(proxy_classes))
         jar.writestr("velocity-plugin.json", json.dumps({"id": "loungefixture", "name": "Lounge e2e profiles",
             "version": "test", "main": "lounge.e2e.LoungeProfiles", "authors": ["brainage04"]}))
-    shutil.copy(HERE / "lounge-profiles.json", plugins.parent / "lounge-profiles.json")
+    profiles = "{}" if args.default_skins else (HERE / "lounge-profiles.json").read_text()
+    (plugins.parent / "lounge-profiles.json").write_text(profiles)
     if args.measure_ping:
         subprocess.run(["javac", "-proc:none", "-cp", args.velocity_jar, "-d", str(proxy_classes),
                         str(HERE / "ping-proxy/PingObserver.java")], check=True)
@@ -207,10 +208,11 @@ def main():
                  for c, p in ((a, b), (b, a))]
         report["mutual_tab_and_player_entities"] = first
         assigned_spawn = first[0]["value"]["self"]
-        for client, peer in ((a, b), (b, a)):
-            wait_for(lambda: any(p["name"] == peer["name"] and p["textures"] and "skins/" in p["skin"]
-                for r in snapshots(client["evidence"], hold_start) for p in r["value"]["tab"]), "signed skin loaded at peer", 30)
-        report["signed_skins_loaded"] = True
+        if not args.default_skins:
+            for client, peer in ((a, b), (b, a)):
+                wait_for(lambda: any(p["name"] == peer["name"] and p["textures"] and "skins/" in p["skin"]
+                    for r in snapshots(client["evidence"], hold_start) for p in r["value"]["tab"]), "signed skin loaded at peer", 30)
+            report["signed_skins_loaded"] = True
         for client, peer in ((a, b), (b, a)):
             text = "hello from " + client["name"] + " <red>literal</red>"
             command(client, "chat", text)
@@ -253,7 +255,8 @@ def main():
             if all(abs(r["value"]["self"][axis] - assigned_spawn[axis]) < 0.1 for axis in ("x", "y", "z"))),
             None), "fallen player returned to their assigned lounge spawn", 10)
         report["fall_rescue"] = rescue
-        for c, pose in ((a, "16 111 10 180 10"), (b, "16 111 6 0 10")):
+        # Looking down moves the other player's face above the title.
+        for c, pose in ((a, "16 111 10 180 20"), (b, "16 111 6 0 20")):
             command(c, "pose", pose)
             command(c, "tab")
         time.sleep(3)

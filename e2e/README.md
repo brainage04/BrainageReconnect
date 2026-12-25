@@ -30,7 +30,7 @@ python3 e2e/report.py WORKDIR/room/out --brief   # a readable timeline per clien
 
 `run_lounge.py` starts two Minecraft clients (26.3, or 26.2 with `--minecraft-version`) on private Xvfb displays. It checks Tab, player entities and skins, chat, movement, the room's walls, the return after a fall, the two sounds, and that a player who leaves disappears for the other one. `python3 e2e/run_lounge.py --help` lists its arguments. It needs about 8 GiB of memory.
 
-`lounge-profiles.json` holds two public signed Mojang skin profiles for the offline test players.
+`lounge-profiles.json` holds two public signed Mojang skin profiles for the offline test players. With `--default-skins` they get none, which is how `docs/gallery/01-shared-lounge.png` was made (`LoungeBob-held.png`).
 
 ## Ping while waiting
 
