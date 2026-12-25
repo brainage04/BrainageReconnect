@@ -126,7 +126,7 @@ public class RestartLoungeCommand implements SimpleCommand {
             .collect(Collectors.groupingBy(RestartSample::cause, TreeMap::new, Collectors.toList()));
         source.sendMessage(row(server, "about " + EtaView.mmssCeil(estimator.estimateMillis(server, RestartHint.UNKNOWN, 0))
             + (causes.isEmpty() ? " (default, nothing recorded yet)" : "")));
-        causes.forEach((cause, restarts) -> source.sendMessage(row("  " + cause,
+        causes.forEach((cause, restarts) -> source.sendMessage(row(cause,
             restarts.stream().map(sample -> EtaView.mmss(sample.durationMillis())).collect(Collectors.joining(", ")))));
       }
     }),
