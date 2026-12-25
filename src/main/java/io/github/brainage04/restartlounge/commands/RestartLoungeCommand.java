@@ -36,16 +36,19 @@ import io.github.brainage04.restartlounge.eta.RestartEstimator;
 import io.github.brainage04.restartlounge.eta.RestartHint;
 import io.github.brainage04.restartlounge.eta.RestartSample;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 public class RestartLoungeCommand implements SimpleCommand {
 
-  private static final List<Component> HELP_MESSAGE = List.of(Component.text("This server is using RestartLounge and LimboAPI.", NamedTextColor.YELLOW),
-      Component.text("(C) 2022 - 2026 Elytrium, brainage04 (GPL-3.0-or-later)", NamedTextColor.YELLOW), Component.text("https://github.com/brainage04/RestartLounge", NamedTextColor.GREEN),
+  private static final List<Component> HELP_MESSAGE = List.of(Component.text("This server is using RestartLounge and LimboAPI.", NamedTextColor.WHITE),
+      Component.text("(C) 2022 - 2026 Elytrium, brainage04 (GPL-3.0-or-later)", NamedTextColor.GRAY),
+      Component.text("https://github.com/brainage04/RestartLounge", NamedTextColor.AQUA)
+          .clickEvent(ClickEvent.openUrl("https://github.com/brainage04/RestartLounge")),
       Component.empty()
   );
 
-  private static final Component AVAILABLE_SUBCOMMANDS_MESSAGE = Component.text("Available subcommands:", NamedTextColor.WHITE);
+  private static final Component AVAILABLE_SUBCOMMANDS_MESSAGE = Component.text("Available subcommands:", NamedTextColor.GRAY);
   private static final Component NO_AVAILABLE_SUBCOMMANDS_MESSAGE = Component.text("There are no subcommands available to you.", NamedTextColor.WHITE);
 
   private final RestartLounge plugin;
@@ -121,10 +124,10 @@ public class RestartLoungeCommand implements SimpleCommand {
         String server = registered.getServerInfo().getName();
         Map<String, List<RestartSample>> causes = samples.stream().filter(sample -> sample.server().equals(server))
             .collect(Collectors.groupingBy(RestartSample::cause, TreeMap::new, Collectors.toList()));
-        source.sendMessage(Component.text(server + ": about " + EtaView.mmssCeil(estimator.estimateMillis(server, RestartHint.UNKNOWN, 0))
-            + (causes.isEmpty() ? " (default, nothing recorded yet)" : ""), NamedTextColor.YELLOW));
-        causes.forEach((cause, restarts) -> source.sendMessage(Component.text("  " + cause + ": "
-            + restarts.stream().map(sample -> EtaView.mmss(sample.durationMillis())).collect(Collectors.joining(", ")), NamedTextColor.WHITE)));
+        source.sendMessage(row(server, "about " + EtaView.mmssCeil(estimator.estimateMillis(server, RestartHint.UNKNOWN, 0))
+            + (causes.isEmpty() ? " (default, nothing recorded yet)" : "")));
+        causes.forEach((cause, restarts) -> source.sendMessage(row("  " + cause,
+            restarts.stream().map(sample -> EtaView.mmss(sample.durationMillis())).collect(Collectors.joining(", ")))));
       }
     }),
     RELOAD("Reload config.", (RestartLoungeCommand parent, CommandSource source, String[] args) -> {
@@ -153,9 +156,14 @@ public class RestartLoungeCommand implements SimpleCommand {
     }
 
     public Component getMessageLine() {
-      return Component.textOfChildren(Component.text("  /restartlounge " + this.command, NamedTextColor.GREEN),
-          Component.text(" - ", NamedTextColor.DARK_GRAY), Component.text(this.description, NamedTextColor.YELLOW)
+      String typed = "/restartlounge " + this.command;
+      return Component.textOfChildren(Component.text(typed, NamedTextColor.AQUA).clickEvent(ClickEvent.suggestCommand(typed)),
+          Component.text(" - " + this.description, NamedTextColor.WHITE)
       );
+    }
+
+    private static Component row(String name, String value) {
+      return Component.textOfChildren(Component.text(name + ": ", NamedTextColor.GRAY), Component.text(value, NamedTextColor.WHITE));
     }
 
     public String getCommand() {
