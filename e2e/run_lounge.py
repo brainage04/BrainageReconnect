@@ -204,9 +204,9 @@ def main():
         command(b, "pose", "16 111 17 180 0")
         at(22)
         capture(a, "02-waiting-room")
-        # Looking down puts the other player's face above the title.
+        # At this angle the other player's face is above the title, and their name is below the player list.
         command(a, "pose", "16 111 11 180 0")
-        command(b, "pose", "16 111 7 0 20")
+        command(b, "pose", "16 111 7 0 17")
         command(b, "tab")
         at(34)
         capture(b, "01-shared-lounge")
