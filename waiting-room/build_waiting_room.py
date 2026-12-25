@@ -52,7 +52,7 @@ EYE = 1.62
 # The wall is z = 3..4 with towers at its ends (z = 2..5); the signs stand on the floor in front of it.
 WALL_Z = (3, 4)
 SIGN_Z = 5
-LAMP_X = (MID - 4, MID + 3)
+LAMP_X = (MID - 6, MID + 5)
 TOWER_X = ((4, 6), (WIDTH - 1 - 6, WIDTH - 1 - 4))
 # The plugin's player coordinates are whole numbers: the player stands on the line of symmetry, between the two
 # signs, and looks north. The pitch puts the signs between the subtitle and the hearts (e2e/test_waiting_room.py).
